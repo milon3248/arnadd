@@ -186,6 +186,14 @@
   let currentUserId = 'u1';
   let currentAuthUser = null;
 
+  window.openOffer = function(encodedUrl) {
+    const url = decodeURIComponent(encodedUrl || '').trim();
+    if (!url) return alert('অফারের লিংক খালি আছে।');
+    const safeUrl = /^https?:\/\//i.test(url) ? url : 'https://' + url;
+    const win = window.open(safeUrl, '_blank', 'noopener,noreferrer');
+    if (!win) window.location.href = safeUrl;
+  };
+
   function getTodayKey() {
     const now = new Date();
     const y = now.getFullYear();
@@ -275,7 +283,6 @@
     }
   }
 
-  // ভবিষ্যতে অন্য হেল্পার থেকে সরাসরি saveState কল করলে saveToCloud চলবে
   window.saveState = saveToCloud;
 
   window.adminLogin = async function() {
@@ -623,7 +630,7 @@
               <p class="muted" style="margin:4px 0 8px;">${c.instruction}</p>
               <div class="row align-center" style="margin-bottom:8px;">
                 <strong style="color:#10b981;">রিওয়ার্ড: ৳${Number(c.reward).toFixed(2)}</strong>
-                <button class="purple" onclick="window.open('${c.url}','_blank')">অফারে যান</button>
+                <button class="purple" onclick="window.openOffer('${encodeURIComponent(c.url || '')}')">অফারে যান</button>
               </div>
               <div class="row" style="gap:6px;">
                 <input id="proof_${c.id}" style="margin:0;flex:1;" placeholder="প্রুফ দিন (ইমেইল/ইউজারনেম)" />
