@@ -22,6 +22,7 @@
       padding: 10px 14px; font-weight: 600; cursor: pointer; font-size: 13px;
       transition: opacity 0.2s; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
     }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
     button:active { opacity: 0.8; }
     button.secondary { background: #1e293b; border: 1px solid #334155; color: #94a3b8; }
     button.active-role { background: #2563eb; color: #fff; border-color: #3b82f6; }
@@ -66,6 +67,9 @@
     .nav-bar { display: flex; gap: 4px; background: #151f38; border: 1px solid #233358; border-radius: 12px; padding: 4px; margin-bottom: 14px; }
     .nav-bar button { flex: 1; padding: 8px 4px; font-size: 12px; }
     .sync-status { font-size: 11px; color: #10b981; margin-top: 4px; }
+
+    .round-progress-track { width: 100%; height: 10px; background: #0f172a; border: 1px solid #233358; border-radius: 999px; overflow: hidden; margin: 8px 0; }
+    .round-progress-fill { height: 100%; background: #10b981; transition: width 0.25s ease; }
   </style>
 </head>
 <body>
@@ -98,17 +102,16 @@
   <div class="ad-slot-card" id="ad-slot-top">
     <div class="ad-slot-label">Sponsored</div>
     <div id="ad-network-top">
-      <!-- এখানে আপনার Ad Network (AdSense / Adsterra / Monetag) এর Top Banner <script> কোড বসান -->
       <script>
-  atOptions = {
-    'key' : '119ae07873182013af9b8926fde1ff80',
-    'format' : 'iframe',
-    'height' : 50,
-    'width' : 320,
-    'params' : {}
-  };
-</script>
-<script data-cfasync="false" src="https://bicea.org/22/119ae07873182013af9b8926fde1ff80"></script>
+        atOptions = {
+          'key' : '119ae07873182013af9b8926fde1ff80',
+          'format' : 'iframe',
+          'height' : 50,
+          'width' : 320,
+          'params' : {}
+        };
+      </script>
+      <script data-cfasync="false" src="https://bicea.org/22/119ae07873182013af9b8926fde1ff80/invoke.js"></script>
     </div>
   </div>
 
@@ -122,7 +125,6 @@
   <div class="ad-slot-card" id="ad-slot-bottom">
     <div class="ad-slot-label">Sponsored</div>
     <div id="ad-network-bottom">
-      <!-- এখানে আপনার Ad Network এর Bottom Banner <script> কোড বসান -->
       <div class="ad-placeholder">Ad Slot (নিচের ব্যানার কোড বসার জায়গা)</div>
     </div>
   </div>
@@ -143,8 +145,9 @@
     measurementId: "G-NGZC6HQXJV"
   };
 
-  // গুরুত্বপূর্ণ: আপনার নতুন তৈরি করা Admin ইমেইলের আসল UID এখানে বসান
   const ADMIN_UID = "xLODY9pYfMNmm1UGKO6BaukcWnE2";
+  const DAILY_ROUND_SIZE = 20;
+  const DAILY_ROUND_BONUS = 50.00;
 
   const app = initializeApp(firebaseConfig);
   const fdb = getFirestore(app);
@@ -154,9 +157,10 @@
   const DEFAULT_DB = {
     notice: '📢 অফার সম্পন্ন করে প্রুফ জমা দিন। অ্যাডমিন যাচাই করলে ব্যালেন্সে টাকা যোগ হবে!',
     agentCommissionRate: 0.10,
+    dailyRoundBonus: DAILY_ROUND_BONUS,
     users: [
-      { id: 'u1', name: 'মোঃ রহিম', phone: '01711111111', agentId: 'a1', balance: 25.00 },
-      { id: 'u2', name: 'করিম আহমেদ', phone: '01822222222', agentId: 'a1', balance: 10.00 }
+      { id: 'u1', name: 'মোঃ রহিম', phone: '01711111111', agentId: 'a1', balance: 25.00, dailyRoundDate: '', dailyCompletedIds: [], dailyPendingApproval: false, dailyClaimed: false, lastApprovedRoundDate: '' },
+      { id: 'u2', name: 'করিম আহমেদ', phone: '01822222222', agentId: 'a1', balance: 10.00, dailyRoundDate: '', dailyCompletedIds: [], dailyPendingApproval: false, dailyClaimed: false, lastApprovedRoundDate: '' }
     ],
     agents: [
       { id: 'a1', name: 'সাকিব (এজেন্ট)', code: 'AGENT100', balance: 15.00, phone: '01933333333' }
@@ -182,6 +186,47 @@
   let currentUserId = 'u1';
   let currentAuthUser = null;
 
+  function getTodayKey() {
+    const now = new Date();
+    const y = now.getFullYear();
+    const m = String(now.getMonth() + 1).padStart(2, '0');
+    const d = String(now.getDate()).padStart(2, '0');
+    return `${y}-${m}-${d}`;
+  }
+
+  function ensureDailyRound(user) {
+    if (!user) return user;
+    const today = getTodayKey();
+    if (user.dailyRoundDate !== today) {
+      user.dailyRoundDate = today;
+      user.dailyCompletedIds = [];
+      user.dailyPendingApproval = false;
+      user.dailyClaimed = false;
+    }
+    if (!Array.isArray(user.dailyCompletedIds)) user.dailyCompletedIds = [];
+    return user;
+  }
+
+  function getDailyRoundStatus(user, campaigns = []) {
+    ensureDailyRound(user);
+    const pool = (campaigns || []).slice(0, DAILY_ROUND_SIZE);
+    const validIds = new Set(pool.map(c => c.id));
+    const doneIds = Array.from(new Set(user.dailyCompletedIds || [])).filter(id => validIds.has(id));
+    const target = pool.length;
+    const done = Math.min(doneIds.length, DAILY_ROUND_SIZE);
+
+    return {
+      date: user.dailyRoundDate,
+      done,
+      target,
+      poolCount: pool.length,
+      hasEnoughPool: pool.length >= DAILY_ROUND_SIZE,
+      isComplete: pool.length >= DAILY_ROUND_SIZE && done >= DAILY_ROUND_SIZE,
+      pending: Boolean(user.dailyPendingApproval),
+      claimed: Boolean(user.dailyClaimed)
+    };
+  }
+
   function isAdmin() {
     if (!currentAuthUser) return false;
     return currentAuthUser.uid === ADMIN_UID;
@@ -198,6 +243,7 @@
     const statusEl = document.getElementById('sync-status');
     if (docSnap.exists()) {
       db = docSnap.data();
+      (db.users || []).forEach(ensureDailyRound);
       statusEl.innerHTML = '🟢 অনলাইন (Firebase সিঙ্কড)';
       statusEl.style.color = '#10b981';
       render();
@@ -228,6 +274,9 @@
       statusEl.innerHTML = '🔴 সেভ ব্যর্থ';
     }
   }
+
+  // ভবিষ্যতে অন্য হেল্পার থেকে সরাসরি saveState কল করলে saveToCloud চলবে
+  window.saveState = saveToCloud;
 
   window.adminLogin = async function() {
     const email = document.getElementById('adminEmail').value.trim();
@@ -299,6 +348,11 @@
 
     const pendingProofs = (db.submissions || []).filter(s => s.status === 'pending').length;
     const pendingWithdraws = (db.withdrawals || []).filter(w => w.status === 'pending').length;
+    const roundBonus = Number(db.dailyRoundBonus ?? DAILY_ROUND_BONUS);
+    const pendingRounds = (db.users || []).filter(u => {
+      const st = getDailyRoundStatus(u, db.campaigns || []);
+      return st.pending && !st.claimed;
+    });
 
     document.getElementById('panel').innerHTML = `
       <div class="card">
@@ -309,6 +363,23 @@
           <div class="stat"><div class="muted">Pending প্রুফ</div><h3 style="color:#f59e0b;">${pendingProofs}</h3></div>
           <div class="stat"><div class="muted">Pending ক্যাশআউট</div><h3 style="color:#ef4444;">${pendingWithdraws}</h3></div>
         </div>
+      </div>
+
+      <div class="card" style="border: 1px solid #10b981;">
+        <h3 style="color: #10b981;">🎯 ডেইলি ২০-টাস্ক রাউন্ড অনুমোদন (${pendingRounds.length} Pending)</h3>
+        <div class="muted" style="margin-bottom:8px;">রাউন্ড বোনাস: ৳${roundBonus.toFixed(2)} • পুল: ${Math.min((db.campaigns || []).length, DAILY_ROUND_SIZE)}/${DAILY_ROUND_SIZE}</div>
+        ${pendingRounds.length ? pendingRounds.map(u => {
+          const st = getDailyRoundStatus(u, db.campaigns || []);
+          return `
+            <div class="row align-center" style="border-bottom:1px solid #233358; padding:8px 0;">
+              <div>
+                <strong>${u.name}</strong> <span class="muted">(${u.phone})</span>
+                <div class="muted">তারিখ: ${st.date} • ${st.done}/${DAILY_ROUND_SIZE} সম্পন্ন</div>
+              </div>
+              <button class="green" style="padding:6px 10px;font-size:11px;" onclick="window.approveDailyRound('${u.id}')">Approve (৳${roundBonus})</button>
+            </div>
+          `;
+        }).join('') : '<div class="muted">আজ কোনো পেন্ডিং ২০-টাস্ক রাউন্ড নেই।</div>'}
       </div>
 
       <div class="card" style="border: 1px solid #f59e0b;">
@@ -387,6 +458,27 @@
     `;
   }
 
+  window.approveDailyRound = async function(userId) {
+    if (!isAdmin()) return alert('শুধুমাত্র অ্যাডমিন অনুমোদন করতে পারেন।');
+    const user = (db.users || []).find(u => u.id === userId);
+    if (!user) return;
+    const st = getDailyRoundStatus(user, db.campaigns || []);
+    if (!st.isComplete) return alert('এখনো ২০টি ক্যাম্পেইন পূর্ণ হয়নি।');
+    if (st.claimed) return alert('আজকের রাউন্ড বোনাস ইতিমধ্যে দেওয়া হয়েছে।');
+
+    const bonus = Number(db.dailyRoundBonus ?? DAILY_ROUND_BONUS);
+    user.balance = Number(user.balance || 0) + bonus;
+    user.dailyClaimed = true;
+    user.dailyPendingApproval = false;
+    user.lastApprovedRoundDate = st.date;
+
+    const agent = (db.agents || []).find(a => a.id === user.agentId);
+    if (agent) agent.balance = Number(agent.balance || 0) + (bonus * Number(db.agentCommissionRate || 0));
+
+    await saveToCloud();
+    alert(`${user.name}-এর ডেইলি ২০-টাস্ক বোনাস (৳${bonus.toFixed(2)}) অনুমোদিত হয়েছে!`);
+  };
+
   window.addCampaign = async function() {
     const type = document.getElementById('campType').value;
     const reward = Number(document.getElementById('campReward').value);
@@ -415,9 +507,18 @@
     if (status === 'approved') {
       const user = db.users.find(u => u.id === sub.userId);
       if (user) {
-        user.balance += Number(sub.reward);
+        user.balance = Number(user.balance || 0) + Number(sub.reward);
+        ensureDailyRound(user);
+        const poolIds = new Set((db.campaigns || []).slice(0, DAILY_ROUND_SIZE).map(c => c.id));
+        if (poolIds.has(sub.campaignId)) {
+          user.dailyCompletedIds = Array.from(new Set([...(user.dailyCompletedIds || []), sub.campaignId]));
+          const st = getDailyRoundStatus(user, db.campaigns || []);
+          if (st.isComplete && !user.dailyClaimed) {
+            user.dailyPendingApproval = true;
+          }
+        }
         const agent = db.agents.find(a => a.id === user.agentId);
-        if (agent) agent.balance += Number(sub.reward) * db.agentCommissionRate;
+        if (agent) agent.balance = Number(agent.balance || 0) + Number(sub.reward) * db.agentCommissionRate;
       }
     }
     await saveToCloud();
@@ -429,7 +530,7 @@
     w.status = status;
     if (status === 'rejected') {
       const u = db.users.find(x => x.id === w.userId);
-      if (u) u.balance += Number(w.amount);
+      if (u) u.balance = Number(u.balance || 0) + Number(w.amount);
     }
     await saveToCloud();
   };
@@ -461,6 +562,25 @@
   function renderUser() {
     const user = db.users.find(u => u.id === currentUserId) || db.users[0];
     const mySubs = (db.submissions || []).filter(s => s.userId === user.id);
+    const round = getDailyRoundStatus(user, db.campaigns || []);
+    const pct = Math.min(100, Math.round((round.done / DAILY_ROUND_SIZE) * 100));
+    const roundBonus = Number(db.dailyRoundBonus ?? DAILY_ROUND_BONUS);
+
+    let roundBtnText = '২০টি শেষ করুন';
+    let roundBtnDisabled = true;
+    let roundNote = `আজকের পুল: ${round.poolCount}/${DAILY_ROUND_SIZE} ক্যাম্পেইন। ২০টি অনুমোদিত হলে বোনাস রিকোয়েস্ট চালু হবে।`;
+
+    if (round.claimed) {
+      roundBtnText = 'আজকের বোনাস নেওয়া হয়েছে';
+      roundNote = 'আগামীকাল নতুন ২০-টাস্ক রাউন্ড শুরু হবে।';
+    } else if (round.pending) {
+      roundBtnText = 'Admin রিভিউতে আছে';
+      roundNote = 'অ্যাডমিন অনুমোদনের অপেক্ষায়...';
+    } else if (round.isComplete) {
+      roundBtnText = `Admin Approval-এ পাঠান (৳${roundBonus})`;
+      roundBtnDisabled = false;
+      roundNote = '২০/২০ পূর্ণ! অনুমোদনের জন্য পাঠাতে পারেন।';
+    }
 
     document.getElementById('panel').innerHTML = `
       <div class="card">
@@ -477,6 +597,19 @@
           <div class="muted">মোট অনুমোদিত ব্যালেন্স</div>
           <h3 style="color:#10b981;font-size:24px;">৳${Number(user.balance).toFixed(2)}</h3>
         </div>
+      </div>
+
+      <div class="card" style="border: 1px solid #38bdf8;">
+        <div class="row align-center">
+          <h3 style="color:#38bdf8;margin:0;">🎯 ডেইলি ২০-টাস্ক রাউন্ড</h3>
+          <span class="muted">তারিখ: ${round.date}</span>
+        </div>
+        <div style="margin-top:6px;font-size:14px;"><strong>${round.done} / ${DAILY_ROUND_SIZE}</strong> সম্পন্ন • বোনাস: ৳${roundBonus.toFixed(2)}</div>
+        <div class="round-progress-track">
+          <div class="round-progress-fill" style="width:${pct}%;"></div>
+        </div>
+        <div class="muted" style="margin-bottom:10px;">${roundNote}</div>
+        <button class="green" style="width:100%;" ${roundBtnDisabled ? 'disabled' : ''} onclick="window.requestDailyRoundApproval()">${roundBtnText}</button>
       </div>
 
       <div class="card">
@@ -532,6 +665,16 @@
     `;
   }
 
+  window.requestDailyRoundApproval = async function() {
+    const user = (db.users || []).find(u => u.id === currentUserId) || db.users[0];
+    if (!user) return;
+    const st = getDailyRoundStatus(user, db.campaigns || []);
+    if (!st.isComplete || st.claimed || st.pending) return;
+    user.dailyPendingApproval = true;
+    await saveToCloud();
+    alert('আপনার ২০-টাস্ক রাউন্ড Admin Approval-এ পাঠানো হয়েছে!');
+  };
+
   window.changeUser = function(uid) {
     currentUserId = uid;
     renderUser();
@@ -566,7 +709,7 @@
     const user = db.users.find(u => u.id === currentUserId);
     if (!amount || amount < 10 || !phone) return alert('সর্বনিম্ন ৳১০ এবং সঠিক নম্বর দিন!');
     if (user.balance < amount) return alert('পর্যাপ্ত ব্যালেন্স নেই!');
-    user.balance -= amount;
+    user.balance = Number(user.balance) - amount;
     if (!db.withdrawals) db.withdrawals = [];
     db.withdrawals.unshift({
       id: 'w_' + Date.now(),
