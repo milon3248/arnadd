@@ -3,20 +3,20 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AdEarn Pro - Firebase Edition</title>
+  <title>AdEarn Pro - Firebase Auth Edition</title>
   <style>
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
     body { margin: 0; background: #0b1329; color: #f1f5f9; padding: 12px; padding-bottom: 60px; }
     .app { max-width: 600px; margin: 0 auto; }
-    
+
     .card { background: #151f38; border: 1px solid #233358; border-radius: 16px; padding: 16px; margin-bottom: 14px; box-shadow: 0 4px 12px rgba(0,0,0,0.2); }
     .notice-bar { background: #1e1b4b; border-left: 4px solid #6366f1; padding: 10px 14px; border-radius: 8px; margin-bottom: 14px; font-size: 13px; color: #c7d2fe; }
-    
+
     h1, h2, h3, h4 { margin: 0 0 8px; font-weight: 700; }
     .muted { color: #94a3b8; font-size: 12px; }
     .row { display: flex; gap: 10px; flex-wrap: wrap; }
     .align-center { align-items: center; justify-content: space-between; }
-    
+
     button {
       background: #2563eb; color: #fff; border: none; border-radius: 10px;
       padding: 10px 14px; font-weight: 600; cursor: pointer; font-size: 13px;
@@ -26,36 +26,35 @@
     button.secondary { background: #1e293b; border: 1px solid #334155; color: #94a3b8; }
     button.active-role { background: #2563eb; color: #fff; border-color: #3b82f6; }
     button.green { background: #10b981; }
-    button.amber { background: #f59e0b; color: #000; }
     button.red { background: #ef4444; }
     button.purple { background: #7c3aed; color: #fff; }
-    
+
     input, select, textarea {
       width: 100%; padding: 10px; border-radius: 10px; border: 1px solid #334155;
       background: #0f172a; color: #fff; margin-bottom: 10px; font-size: 13px;
     }
-    
+
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
     .stat { background: #0f172a; padding: 12px; border-radius: 12px; border: 1px solid #233358; text-align: center; }
     .stat h3 { margin: 4px 0 0; color: #38bdf8; font-size: 18px; }
-    
+
     .ad-card { background: #0f172a; border: 1px solid #233358; border-radius: 12px; overflow: hidden; margin-bottom: 12px; }
     .ad-card img { width: 100%; height: 130px; object-fit: cover; }
     .ad-body { padding: 12px; }
-    
+
     .table-container { overflow-x: auto; margin-top: 10px; }
     table { width: 100%; border-collapse: collapse; font-size: 12px; }
     th, td { border-bottom: 1px solid #233358; padding: 8px 6px; text-align: left; }
     th { color: #94a3b8; }
-    
+
     .badge { padding: 3px 7px; border-radius: 6px; font-size: 10px; font-weight: bold; display: inline-block; }
     .badge.pending { background: #f59e0b; color: #1e1b4b; }
     .badge.approved { background: #10b981; color: #064e3b; }
     .badge.rejected { background: #ef4444; color: #fff; }
     .badge.affiliate { background: #7c3aed; color: #fff; }
     .badge.promo { background: #0284c7; color: #fff; }
-    
+
     .nav-bar { display: flex; gap: 4px; background: #151f38; border: 1px solid #233358; border-radius: 12px; padding: 4px; margin-bottom: 14px; }
     .nav-bar button { flex: 1; padding: 8px 4px; font-size: 12px; }
     .sync-status { font-size: 11px; color: #10b981; margin-top: 4px; }
@@ -69,12 +68,15 @@
     <div class="row align-center">
       <div>
         <h1 style="color: #38bdf8; font-size: 20px;">💎 AdEarn Pro</h1>
-        <div class="muted">Firebase Cloud Database Connected</div>
+        <div class="muted">Firebase Auth + Firestore Protected</div>
         <div class="sync-status" id="sync-status">⏳ ডাটাবেজ কানেক্ট হচ্ছে...</div>
       </div>
-      <button class="red" style="padding: 6px 10px; font-size: 12px;" onclick="window.resetDemo()">রিসেট</button>
+      <div class="row" style="gap:6px;">
+        <button id="btn-logout" class="secondary" style="display:none; padding: 6px 10px; font-size: 12px;" onclick="window.adminLogout()">লগআউট</button>
+        <button class="red" style="padding: 6px 10px; font-size: 12px;" onclick="window.resetDemo()">রিসেট</button>
+      </div>
     </div>
-    
+
     <div class="nav-bar" style="margin-top: 12px; margin-bottom: 0;">
       <button onclick="window.switchRole('admin')" id="btn-admin" class="secondary">👑 Admin</button>
       <button onclick="window.switchRole('agent')" id="btn-agent" class="secondary">🤝 Agent</button>
@@ -91,10 +93,10 @@
   </div>
 </div>
 
-<!-- Firebase SDK (Module) -->
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-  import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+  import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+  import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
   const firebaseConfig = {
     apiKey: "AIzaSyCkAPK5IL3rXQBccGfaL4x2xJrkdbF1AQc",
@@ -106,8 +108,11 @@
     measurementId: "G-NGZC6HQXJV"
   };
 
+  const ADMIN_UID = "SLzyImUXeiPab3427wMsqRU2wWT2";
+
   const app = initializeApp(firebaseConfig);
   const fdb = getFirestore(app);
+  const auth = getAuth(app);
   const stateRef = doc(fdb, "appData", "mainState");
 
   const DEFAULT_DB = {
@@ -137,10 +142,22 @@
   };
 
   let db = structuredClone(DEFAULT_DB);
-  let currentRole = localStorage.getItem('adearn_role') || 'admin';
+  let currentRole = localStorage.getItem('adearn_role') || 'user';
   let currentUserId = 'u1';
+  let currentAuthUser = null;
 
-  // Sync from Firestore in real-time
+  function isAdmin() {
+    if (!currentAuthUser) return false;
+    return currentAuthUser.uid === ADMIN_UID;
+  }
+
+  onAuthStateChanged(auth, (user) => {
+    currentAuthUser = user;
+    const logoutBtn = document.getElementById('btn-logout');
+    logoutBtn.style.display = user ? 'inline-flex' : 'none';
+    render();
+  });
+
   onSnapshot(stateRef, async (docSnap) => {
     const statusEl = document.getElementById('sync-status');
     if (docSnap.exists()) {
@@ -149,7 +166,6 @@
       statusEl.style.color = '#10b981';
       render();
     } else {
-      // First time: initialize database
       await setDoc(stateRef, DEFAULT_DB);
       statusEl.innerHTML = '🟢 ডাটাবেজ তৈরি সম্পন্ন';
       db = structuredClone(DEFAULT_DB);
@@ -157,24 +173,43 @@
     }
   }, (error) => {
     const statusEl = document.getElementById('sync-status');
-    statusEl.innerHTML = '🔴 এরর: Firestore চালু করা হয়নি বা পারমিশন নেই';
+    statusEl.innerHTML = '🔴 এরর: Firestore Rules বা পারমিশন চেক করুন';
     statusEl.style.color = '#ef4444';
     console.error("Firestore error:", error);
   });
 
   async function saveToCloud() {
+    if (currentRole === 'admin' && !isAdmin()) {
+      return alert('শুধুমাত্র অনুমোদিত অ্যাডমিন ডাটা পরিবর্তন করতে পারেন!');
+    }
     const statusEl = document.getElementById('sync-status');
     statusEl.innerHTML = '⏳ সেভ হচ্ছে...';
     try {
       await setDoc(stateRef, db);
       statusEl.innerHTML = '🟢 অনলাইন (সেভ সম্পন্ন)';
     } catch (e) {
-      alert('সেভ করতে সমস্যা হয়েছে! Firestore Test Mode চালু আছে কি না দেখুন।');
+      alert('সেভ করতে সমস্যা হয়েছে! Firestore Rules চেক করুন।');
       statusEl.innerHTML = '🔴 সেভ ব্যর্থ';
     }
   }
 
+  window.adminLogin = async function() {
+    const email = document.getElementById('adminEmail').value.trim();
+    const pass = document.getElementById('adminPass').value;
+    if (!email || !pass) return alert('ইমেইল ও পাসওয়ার্ড দিন।');
+    try {
+      await signInWithEmailAndPassword(auth, email, pass);
+    } catch (e) {
+      alert('লগইন ব্যর্থ: ' + e.message);
+    }
+  };
+
+  window.adminLogout = async function() {
+    await signOut(auth);
+  };
+
   window.resetDemo = async function() {
+    if (!isAdmin()) return alert('রিসেট করার জন্য অ্যাডমিন লগইন প্রয়োজন।');
     if (confirm('সব ডাটা মুছে একদম নতুনভাবে রিসেট করতে চান?')) {
       db = structuredClone(DEFAULT_DB);
       await saveToCloud();
@@ -199,14 +234,40 @@
     else renderUser();
   }
 
-  // ---------------- ADMIN PANEL ----------------
+  function renderAdminLogin() {
+    document.getElementById('panel').innerHTML = `
+      <div class="card">
+        <h3 style="color:#38bdf8;">🔐 Admin লগইন</h3>
+        <p class="muted" style="margin-bottom:12px;">Firebase Authentication-এ তৈরি করা Admin ইমেইল ও পাসওয়ার্ড দিয়ে লগইন করুন।</p>
+        <input id="adminEmail" type="email" placeholder="Admin Email" />
+        <input id="adminPass" type="password" placeholder="Password" />
+        <button class="green" style="width:100%;" onclick="window.adminLogin()">লগইন করুন</button>
+      </div>
+    `;
+  }
+
   function renderAdmin() {
+    if (!isAdmin()) {
+      if (currentAuthUser) {
+        document.getElementById('panel').innerHTML = `
+          <div class="card">
+            <h3 style="color:#ef4444;">⛔ অ্যাক্সেস অনুমোদিত নয়</h3>
+            <p class="muted">এই অ্যাকাউন্টটি Admin UID-এর সাথে মিলছে না।</p>
+            <button class="secondary" onclick="window.adminLogout()">লগআউট করুন</button>
+          </div>
+        `;
+        return;
+      }
+      return renderAdminLogin();
+    }
+
     const pendingProofs = (db.submissions || []).filter(s => s.status === 'pending').length;
     const pendingWithdraws = (db.withdrawals || []).filter(w => w.status === 'pending').length;
 
     document.getElementById('panel').innerHTML = `
       <div class="card">
         <h3 style="color: #38bdf8;">👑 অ্যাডমিন ড্যাশবোর্ড</h3>
+        <div class="muted" style="margin-bottom:8px;">লগইন: ${currentAuthUser.email}</div>
         <div class="grid-3">
           <div class="stat"><div class="muted">মোট অফার</div><h3>${(db.campaigns || []).length}</h3></div>
           <div class="stat"><div class="muted">Pending প্রুফ</div><h3 style="color:#f59e0b;">${pendingProofs}</h3></div>
@@ -299,7 +360,6 @@
     const instruction = document.getElementById('campInst').value.trim() || 'কাজ শেষ করে প্রুফ জমা দিন।';
 
     if (!title || !url || !reward) return alert('অফারের নাম, লিংক এবং রিওয়ার্ড অবশ্যই দিতে হবে!');
-
     if (!db.campaigns) db.campaigns = [];
     db.campaigns.unshift({ id: 'c_' + Date.now(), type, title, url, image, reward, instruction, active: true });
     await saveToCloud();
@@ -315,7 +375,6 @@
   window.decideProof = async function(subId, status) {
     const sub = db.submissions.find(s => s.id === subId);
     if (!sub || sub.status !== 'pending') return;
-
     sub.status = status;
     if (status === 'approved') {
       const user = db.users.find(u => u.id === sub.userId);
@@ -339,7 +398,6 @@
     await saveToCloud();
   };
 
-  // ---------------- AGENT PANEL ----------------
   function renderAgent() {
     const agent = db.agents[0];
     const myUsers = db.users.filter(u => u.agentId === agent.id);
@@ -364,7 +422,6 @@
     `;
   }
 
-  // ---------------- USER PANEL ----------------
   function renderUser() {
     const user = db.users.find(u => u.id === currentUserId) || db.users[0];
     const mySubs = (db.submissions || []).filter(s => s.userId === user.id);
@@ -448,10 +505,8 @@
     const proofInput = document.getElementById('proof_' + campId);
     const proofText = proofInput.value.trim();
     if (!proofText) return alert('দয়া করে কাজের প্রুফ লিখুন!');
-
     const camp = db.campaigns.find(c => c.id === campId);
     const user = db.users.find(u => u.id === currentUserId);
-
     if (!db.submissions) db.submissions = [];
     db.submissions.unshift({
       id: 's_' + Date.now(),
@@ -473,10 +528,8 @@
     const method = document.getElementById('wdMethod').value;
     const phone = document.getElementById('wdPhone').value.trim();
     const user = db.users.find(u => u.id === currentUserId);
-
     if (!amount || amount < 10 || !phone) return alert('সর্বনিম্ন ৳১০ এবং সঠিক নম্বর দিন!');
     if (user.balance < amount) return alert('পর্যাপ্ত ব্যালেন্স নেই!');
-
     user.balance -= amount;
     if (!db.withdrawals) db.withdrawals = [];
     db.withdrawals.unshift({
