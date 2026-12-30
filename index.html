@@ -171,7 +171,7 @@
         id: 'c1',
         type: 'affiliate',
         title: 'অ্যাফিলিয়েট সাইনআপ অফার (যাচাইসাপেক্ষে ৳১০)',
-        url: 'https://example.com/?ref=YOUR_ID',
+        url: 'https://www.google.com',
         image: 'https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?w=600&auto=format&fit=crop',
         reward: 10.00,
         instruction: 'লিংকে গিয়ে অ্যাকাউন্ট খুলুন এবং আপনার ইউজারনেম বা ইমেইল প্রুফ হিসেবে দিন।',
@@ -189,7 +189,8 @@
 
   function normalizeOfferUrl(rawUrl) {
     const url = String(rawUrl || '').trim();
-    if (!url) return '#';
+    if (!url) return 'https://www.google.com';
+    if (/^(javascript|data|vbscript):/i.test(url)) return 'https://www.google.com';
     return /^https?:\/\//i.test(url) ? url : 'https://' + url;
   }
 
@@ -206,127 +207,7 @@
     const y = now.getFullYear();
     const m = String(now.getMonth() + 1).padStart(2, '0');
     const d = String(now.getDate()).padStart(2, '0');
-    return `${y}-${m}-${d}`;
-  }
-
-  function ensureDailyRound(user) {
-    if (!user) return user;
-    const today = getTodayKey();
-    if (user.dailyRoundDate !== today) {
-      user.dailyRoundDate = today;
-      user.dailyCompletedIds = [];
-      user.dailyPendingApproval = false;
-      user.dailyClaimed = false;
-    }
-    if (!Array.isArray(user.dailyCompletedIds)) user.dailyCompletedIds = [];
-    return user;
-  }
-
-  function getDailyRoundStatus(user, campaigns = []) {
-    ensureDailyRound(user);
-    const pool = (campaigns || []).slice(0, DAILY_ROUND_SIZE);
-    const validIds = new Set(pool.map(c => c.id));
-    const doneIds = Array.from(new Set(user.dailyCompletedIds || [])).filter(id => validIds.has(id));
-    const target = pool.length;
-    const done = Math.min(doneIds.length, DAILY_ROUND_SIZE);
-
-    return {
-      date: user.dailyRoundDate,
-      done,
-      target,
-      poolCount: pool.length,
-      hasEnoughPool: pool.length >= DAILY_ROUND_SIZE,
-      isComplete: pool.length >= DAILY_ROUND_SIZE && done >= DAILY_ROUND_SIZE,
-      pending: Boolean(user.dailyPendingApproval),
-      claimed: Boolean(user.dailyClaimed)
-    };
-  }
-
-  function isAdmin() {
-    if (!currentAuthUser) return false;
-    return currentAuthUser.uid === ADMIN_UID;
-  }
-
-  onAuthStateChanged(auth, (user) => {
-    currentAuthUser = user;
-    const logoutBtn = document.getElementById('btn-logout');
-    logoutBtn.style.display = user ? 'inline-flex' : 'none';
-    render();
-  });
-
-  onSnapshot(stateRef, async (docSnap) => {
-    const statusEl = document.getElementById('sync-status');
-    if (docSnap.exists()) {
-      db = docSnap.data();
-      (db.users || []).forEach(ensureDailyRound);
-      statusEl.innerHTML = '🟢 অনলাইন (Firebase সিঙ্কড)';
-      statusEl.style.color = '#10b981';
-      render();
-    } else {
-      await setDoc(stateRef, DEFAULT_DB);
-      statusEl.innerHTML = '🟢 ডাটাবেজ তৈরি সম্পন্ন';
-      db = structuredClone(DEFAULT_DB);
-      render();
-    }
-  }, (error) => {
-    const statusEl = document.getElementById('sync-status');
-    statusEl.innerHTML = '🔴 এরর: Firestore Rules বা পারমিশন চেক করুন';
-    statusEl.style.color = '#ef4444';
-    console.error("Firestore error:", error);
-  });
-
-  async function saveToCloud() {
-    if (currentRole === 'admin' && !isAdmin()) {
-      return alert('শুধুমাত্র অনুমোদিত অ্যাডমিন ডাটা পরিবর্তন করতে পারেন!');
-    }
-    const statusEl = document.getElementById('sync-status');
-    statusEl.innerHTML = '⏳ সেভ হচ্ছে...';
-    try {
-      await setDoc(stateRef, db);
-      statusEl.innerHTML = '🟢 অনলাইন (সেভ সম্পন্ন)';
-    } catch (e) {
-      alert('সেভ করতে সমস্যা হয়েছে! Firestore Rules চেক করুন।');
-      statusEl.innerHTML = '🔴 সেভ ব্যর্থ';
-    }
-  }
-
-  window.saveState = saveToCloud;
-
-  window.adminLogin = async function() {
-    const email = document.getElementById('adminEmail').value.trim();
-    const pass = document.getElementById('adminPass').value;
-    if (!email || !pass) return alert('ইমেইল ও পাসওয়ার্ড দিন।');
-    try {
-      await signInWithEmailAndPassword(auth, email, pass);
-    } catch (e) {
-      alert('লগইন ব্যর্থ: ' + e.message);
-    }
-  };
-
-  window.adminLogout = async function() {
-    await signOut(auth);
-  };
-
-  window.resetDemo = async function() {
-    if (!isAdmin()) return alert('রিসেট করার জন্য অ্যাডমিন লগইন প্রয়োজন।');
-    if (confirm('সব ডাটা মুছে একদম নতুনভাবে রিসেট করতে চান?')) {
-      db = structuredClone(DEFAULT_DB);
-      await saveToCloud();
-    }
-  };
-
-  window.switchRole = function(role) {
-    currentRole = role;
-    localStorage.setItem('adearn_role', role);
-    render();
-  };
-
-  function render() {
-    ['admin', 'agent', 'user'].forEach(r => {
-      const el = document.getElementById('btn-' + r);
-      if (el) el.className = currentRole === r ? 'active-role' : 'secondary';
-    });
-    document.getElementById('app-notice').innerHTML = `<strong>নোটিশ:</strong> ${db.notice}`;
+    return `${y}-${m}-${d}`; }  function ensureDailyRound(user) { if (!user) return user; const today = getTodayKey(); if (user.dailyRoundDate !== today) { user.dailyRoundDate = today; user.dailyCompletedIds = []; user.dailyPendingApproval = false; user.dailyClaimed = false; } if (!Array.isArray(user.dailyCompletedIds)) user.dailyCompletedIds = []; return user; }  function getDailyRoundStatus(user, campaigns = []) { ensureDailyRound(user); const pool = (campaigns \vert{}\vert{} []).slice(0, DAILY_ROUND_SIZE); const validIds = new Set(pool.map(c => c.id)); const doneIds = Array.from(new Set(user.dailyCompletedIds \vert{}\vert{} [])).filter(id => validIds.has(id)); const target = pool.length; const done = Math.min(doneIds.length, DAILY_ROUND_SIZE);  return { date: user.dailyRoundDate, done, target, poolCount: pool.length, hasEnoughPool: pool.length >= DAILY_ROUND_SIZE, isComplete: pool.length >= DAILY_ROUND_SIZE && done >= DAILY_ROUND_SIZE, pending: Boolean(user.dailyPendingApproval), claimed: Boolean(user.dailyClaimed) }; }  function isAdmin() { if (!currentAuthUser) return false; return currentAuthUser.uid === ADMIN_UID; }  onAuthStateChanged(auth, (user) => { currentAuthUser = user; const logoutBtn = document.getElementById('btn-logout'); logoutBtn.style.display = user ? 'inline-flex' : 'none'; render(); });  onSnapshot(stateRef, async (docSnap) => { const statusEl = document.getElementById('sync-status'); if (docSnap.exists()) { db = docSnap.data(); (db.users \vert{}\vert{} []).forEach(ensureDailyRound); statusEl.innerHTML = '🟢 অনলাইন (Firebase সিঙ্কড)'; statusEl.style.color = '#10b981'; render(); } else { await setDoc(stateRef, DEFAULT_DB); statusEl.innerHTML = '🟢 ডাটাবেজ তৈরি সম্পন্ন'; db = structuredClone(DEFAULT_DB); render(); } }, (error) => { const statusEl = document.getElementById('sync-status'); statusEl.innerHTML = '🔴 এরর: Firestore Rules বা পারমিশন চেক করুন'; statusEl.style.color = '#ef4444'; console.error("Firestore error:", error); });  async function saveToCloud() { if (currentRole === 'admin' && !isAdmin()) { return alert('শুধুমাত্র অনুমোদিত অ্যাডমিন ডাটা পরিবর্তন করতে পারেন!'); } const statusEl = document.getElementById('sync-status'); statusEl.innerHTML = '⏳ সেভ হচ্ছে...'; try { await setDoc(stateRef, db); statusEl.innerHTML = '🟢 অনলাইন (সেভ সম্পন্ন)'; } catch (e) { alert('সেভ করতে সমস্যা হয়েছে! Firestore Rules চেক করুন।'); statusEl.innerHTML = '🔴 সেভ ব্যর্থ'; } }  window.saveState = saveToCloud;  window.copyOfferUrl = async function(url) { try { await navigator.clipboard.writeText(url); alert('লিংক কপি হয়েছে: ' + url); } catch { prompt('এই লিংকটি কপি করুন:', url); } };  window.adminLogin = async function() { const email = document.getElementById('adminEmail').value.trim(); const pass = document.getElementById('adminPass').value; if (!email \vert{}\vert{} !pass) return alert('ইমেইল ও পাসওয়ার্ড দিন।'); try { await signInWithEmailAndPassword(auth, email, pass); } catch (e) { alert('লগইন ব্যর্থ: ' + e.message); } };  window.adminLogout = async function() { await signOut(auth); };  window.resetDemo = async function() { if (!isAdmin()) return alert('রিসেট করার জন্য অ্যাডমিন লগইন প্রয়োজন।'); if (confirm('সব ডাটা মুছে একদম নতুনভাবে রিসেট করতে চান?')) { db = structuredClone(DEFAULT_DB); await saveToCloud(); } };  window.switchRole = function(role) { currentRole = role; localStorage.setItem('adearn_role', role); render(); };  function render() { ['admin', 'agent', 'user'].forEach(r => { const el = document.getElementById('btn-' + r); if (el) el.className = currentRole === r ? 'active-role' : 'secondary'; }); document.getElementById('app-notice').innerHTML = `<strong>নোটিশ:</strong> ${db.notice}`;
 
     if (currentRole === 'admin') renderAdmin();
     else if (currentRole === 'agent') renderAgent();
@@ -381,8 +262,7 @@
 
       <div class="card" style="border: 1px solid #10b981;">
         <h3 style="color: #10b981;">🎯 ডেইলি ২০-টাস্ক রাউন্ড অনুমোদন (${pendingRounds.length} Pending)</h3>
-        <div class="muted" style="margin-bottom:8px;">রাউন্ড বোনাস: ৳${roundBonus.toFixed(2)} • পুল: ${Math.min((db.campaigns || []).length, DAILY_ROUND_SIZE)}/${DAILY_ROUND_SIZE}</div>
-        ${pendingRounds.length ? pendingRounds.map(u => {
+        <div class="muted" style="margin-bottom:8px;">রাউন্ড বোনাস: ৳${roundBonus.toFixed(2)} • পুল: ${Math.min((db.campaigns || []).length, DAILY_ROUND_SIZE)}/${DAILY_ROUND_SIZE}</div>${pendingRounds.length ? pendingRounds.map(u => {
           const st = getDailyRoundStatus(u, db.campaigns || []);
           return `
             <div class="row align-center" style="border-bottom:1px solid #233358; padding:8px 0;">
@@ -503,7 +383,7 @@
 
     if (!title || !url || !reward) return alert('অফারের নাম, লিংক এবং রিওয়ার্ড অবশ্যই দিতে হবে!');
     if (!db.campaigns) db.campaigns = [];
-    db.campaigns.unshift({ id: 'c_' + Date.now(), type, title, url, image, reward, instruction, active: true });
+    db.campaigns.unshift({ id: 'c_' + Date.now(), type, title, url: normalizeOfferUrl(url), image, reward, instruction, active: true });
     await saveToCloud();
     alert('নতুন অফার অনলাইনে লাইভ হয়েছে!');
   };
@@ -628,115 +508,5 @@
 
       <div class="card">
         <h3>🔥 অ্যাফিলিয়েট ও প্রমো অফার</h3>
-        ${(db.campaigns || []).map(c => `
-          <div class="ad-card">
-            <img src="${c.image}" alt="${c.title}" />
-            <div class="ad-body">
-              <span class="badge ${c.type}">${c.type.toUpperCase()}</span>
-              <h4 style="margin-top:6px;">${c.title}</h4>
-              <p class="muted" style="margin:4px 0 8px;">${c.instruction}</p>
-              <div class="row align-center" style="margin-bottom:8px;">
-                <strong style="color:#10b981;">রিওয়ার্ড: ৳${Number(c.reward).toFixed(2)}</strong>
-                <a class="btn-purple" href="${escapeAttr(normalizeOfferUrl(c.url))}" target="_blank" rel="noopener noreferrer">অফারে যান</a>
-              </div>
-              <div class="row" style="gap:6px;">
-                <input id="proof_${c.id}" style="margin:0;flex:1;" placeholder="প্রুফ দিন (ইমেইল/ইউজারনেম)" />
-                <button class="green" onclick="window.submitProof('${c.id}')">সাবমিট</button>
-              </div>
-            </div>
-          </div>
-        `).join('')}
-      </div>
-
-      <div class="card">
-        <h3>🕒 আপনার সাবমিট করা প্রুফসমূহ</h3>
-        <div class="table-container">
-          <table>
-            <tr><th>অফার</th><th>প্রুফ</th><th>স্ট্যাটাস</th></tr>
-            ${mySubs.map(s => `
-              <tr>
-                <td>${s.campaignTitle}</td>
-                <td class="muted">${s.proofText}</td>
-                <td><span class="badge ${s.status}">${s.status}</span></td>
-              </tr>
-            `).join('') || '<tr><td colspan="3" class="muted" style="text-align:center;">এখনো কোনো প্রুফ জমা দেননি</td></tr>'}
-          </table>
-        </div>
-      </div>
-
-      <div class="card">
-        <h3>💸 টাকা তুলুন (ক্যাশ আউট)</h3>
-        <div class="grid-2">
-          <input id="wdAmount" type="number" placeholder="পরিমাণ (৳)" />
-          <select id="wdMethod">
-            <option value="bKash">bKash</option>
-            <option value="Nagad">Nagad</option>
-          </select>
-        </div>
-        <input id="wdPhone" placeholder="মোবাইল নম্বর" />
-        <button class="green" style="width:100%;" onclick="window.requestWithdraw()">রিকোয়েস্ট পাঠান</button>
-      </div>
-    `;
-  }
-
-  window.requestDailyRoundApproval = async function() {
-    const user = (db.users || []).find(u => u.id === currentUserId) || db.users[0];
-    if (!user) return;
-    const st = getDailyRoundStatus(user, db.campaigns || []);
-    if (!st.isComplete || st.claimed || st.pending) return;
-    user.dailyPendingApproval = true;
-    await saveToCloud();
-    alert('আপনার ২০-টাস্ক রাউন্ড Admin Approval-এ পাঠানো হয়েছে!');
-  };
-
-  window.changeUser = function(uid) {
-    currentUserId = uid;
-    renderUser();
-  };
-
-  window.submitProof = async function(campId) {
-    const proofInput = document.getElementById('proof_' + campId);
-    const proofText = proofInput.value.trim();
-    if (!proofText) return alert('দয়া করে কাজের প্রুফ লিখুন!');
-    const camp = db.campaigns.find(c => c.id === campId);
-    const user = db.users.find(u => u.id === currentUserId);
-    if (!db.submissions) db.submissions = [];
-    db.submissions.unshift({
-      id: 's_' + Date.now(),
-      userId: user.id,
-      userName: user.name,
-      campaignId: camp.id,
-      campaignTitle: camp.title,
-      reward: camp.reward,
-      proofText,
-      status: 'pending',
-      time: 'এখনই'
-    });
-    await saveToCloud();
-    alert('প্রুফ অনলাইনে জমা হয়েছে! অ্যাডমিন অ্যাপ্রুভ করলে ব্যালেন্স যোগ হবে।');
-  };
-
-  window.requestWithdraw = async function() {
-    const amount = Number(document.getElementById('wdAmount').value);
-    const method = document.getElementById('wdMethod').value;
-    const phone = document.getElementById('wdPhone').value.trim();
-    const user = db.users.find(u => u.id === currentUserId);
-    if (!amount || amount < 10 || !phone) return alert('সর্বনিম্ন ৳১০ এবং সঠিক নম্বর দিন!');
-    if (user.balance < amount) return alert('পর্যাপ্ত ব্যালেন্স নেই!');
-    user.balance = Number(user.balance) - amount;
-    if (!db.withdrawals) db.withdrawals = [];
-    db.withdrawals.unshift({
-      id: 'w_' + Date.now(),
-      userId: user.id,
-      name: user.name,
-      amount,
-      method: `${method} (${phone})`,
-      status: 'pending',
-      time: 'এখনই'
-    });
-    await saveToCloud();
-    alert('ক্যাশ আউট রিকোয়েস্ট অনলাইনে পাঠানো হয়েছে!');
-  };
-</script>
-</body>
-</html>
+        ${(db.campaigns || []).map(c => {
+          
