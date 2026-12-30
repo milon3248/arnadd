@@ -17,18 +17,19 @@
     .row { display: flex; gap: 10px; flex-wrap: wrap; }
     .align-center { align-items: center; justify-content: space-between; }
 
-    button {
+    button, .btn-purple {
       background: #2563eb; color: #fff; border: none; border-radius: 10px;
       padding: 10px 14px; font-weight: 600; cursor: pointer; font-size: 13px;
       transition: opacity 0.2s; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      text-decoration: none;
     }
     button:disabled { opacity: 0.5; cursor: not-allowed; }
-    button:active { opacity: 0.8; }
+    button:active, .btn-purple:active { opacity: 0.8; }
     button.secondary { background: #1e293b; border: 1px solid #334155; color: #94a3b8; }
     button.active-role { background: #2563eb; color: #fff; border-color: #3b82f6; }
     button.green { background: #10b981; }
     button.red { background: #ef4444; }
-    button.purple { background: #7c3aed; color: #fff; }
+    button.purple, .btn-purple { background: #7c3aed; color: #fff; }
 
     input, select, textarea {
       width: 100%; padding: 10px; border-radius: 10px; border: 1px solid #334155;
@@ -186,13 +187,19 @@
   let currentUserId = 'u1';
   let currentAuthUser = null;
 
-  window.openOffer = function(encodedUrl) {
-    const url = decodeURIComponent(encodedUrl || '').trim();
-    if (!url) return alert('অফারের লিংক খালি আছে।');
-    const safeUrl = /^https?:\/\//i.test(url) ? url : 'https://' + url;
-    const win = window.open(safeUrl, '_blank', 'noopener,noreferrer');
-    if (!win) window.location.href = safeUrl;
-  };
+  function normalizeOfferUrl(rawUrl) {
+    const url = String(rawUrl || '').trim();
+    if (!url) return '#';
+    return /^https?:\/\//i.test(url) ? url : 'https://' + url;
+  }
+
+  function escapeAttr(str) {
+    return String(str || '')
+      .replace(/&/g, '&amp;')
+      .replace(/"/g, '&quot;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;');
+  }
 
   function getTodayKey() {
     const now = new Date();
@@ -630,7 +637,7 @@
               <p class="muted" style="margin:4px 0 8px;">${c.instruction}</p>
               <div class="row align-center" style="margin-bottom:8px;">
                 <strong style="color:#10b981;">রিওয়ার্ড: ৳${Number(c.reward).toFixed(2)}</strong>
-                <button class="purple" onclick="window.openOffer('${encodeURIComponent(c.url || '')}')">অফারে যান</button>
+                <a class="btn-purple" href="${escapeAttr(normalizeOfferUrl(c.url))}" target="_blank" rel="noopener noreferrer">অফারে যান</a>
               </div>
               <div class="row" style="gap:6px;">
                 <input id="proof_${c.id}" style="margin:0;flex:1;" placeholder="প্রুফ দিন (ইমেইল/ইউজারনেম)" />
