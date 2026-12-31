@@ -3,401 +3,412 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AdEarn Lite — দেখুন ও আয় করুন</title>
+  <title>GeoCash Lite — দেখুন ও আয় করুন</title>
   <style>
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-    body { margin: 0; background: #090f1d; color: #f1f5f9; padding: 14px; padding-bottom: 70px; }
-    .wrap { max-width: 520px; margin: 0 auto; }
+    body { margin: 0; background: #070d1a; color: #f1f5f9; padding: 14px; padding-bottom: 72px; }
+    .wrap { max-width: 500px; margin: 0 auto; }
     .card {
-      background: #111b33; border: 1px solid #22345e;
+      background: #101b33; border: 1px solid #22355e;
       border-radius: 16px; padding: 16px; margin-bottom: 14px;
     }
     h1, h2, h3, p { margin: 0 0 8px; }
     .muted { color: #94a3b8; font-size: 13px; }
-    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 10px; }
+    .row { display: flex; gap: 8px; align-items: center; justify-content: space-between; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
     .box {
-      background: #0b1326; border: 1px solid #1e2f54;
-      border-radius: 12px; padding: 12px; text-align: center;
+      background: #091122; border: 1px solid #1d2e52;
+      border-radius: 12px; padding: 10px; text-align: center;
     }
-    .box strong { display: block; font-size: 18px; color: #38bdf8; margin-top: 4px; }
+    .box strong { display: block; font-size: 17px; color: #38bdf8; margin-top: 4px; }
+    input, select {
+      width: 100%; padding: 11px; border-radius: 10px;
+      border: 1px solid #334155; background: #091122; color: #fff; margin-bottom: 10px;
+    }
     button, a.btn {
       display: inline-flex; align-items: center; justify-content: center;
-      width: 100%; padding: 12px 14px; border-radius: 12px; border: 0;
+      width: 100%; padding: 11px 14px; border-radius: 12px; border: 0;
       font-weight: 700; font-size: 14px; cursor: pointer; text-decoration: none;
     }
-    button.mini { width: auto; padding: 6px 10px; font-size: 12px; border-radius: 8px; }
+    button.mini { width: auto; padding: 7px 11px; font-size: 12px; border-radius: 9px; }
     .btn-blue { background: #2563eb; color: #fff; }
     .btn-green { background: #10b981; color: #052e16; }
     .btn-purple { background: #7c3aed; color: #fff; }
     .btn-dark { background: #1e293b; color: #cbd5e1; border: 1px solid #334155; }
     .btn-red { background: #ef4444; color: #fff; }
-    button:disabled { opacity: 0.5; cursor: not-allowed; }
-    .ad-box {
-      background: #0b1326; border: 1px dashed #334155;
-      border-radius: 12px; padding: 10px; text-align: center; min-height: 76px;
-      margin-bottom: 14px; overflow: hidden;
-    }
-    .ad-label { font-size: 10px; color: #64748b; letter-spacing: 0.6px; margin-bottom: 6px; }
-    input, select {
-      width: 100%; padding: 11px; border-radius: 10px;
-      border: 1px solid #334155; background: #0b1326; color: #fff; margin-bottom: 10px;
-    }
+    .tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 14px; }
+    .tabs button { padding: 9px 6px; font-size: 12px; background: #101b33; color: #94a3b8; border: 1px solid #22355e; }
+    .tabs button.active { background: #2563eb; color: #fff; border-color: #3b82f6; }
     .msg { font-size: 13px; color: #34d399; min-height: 18px; margin-top: 8px; }
-    .top-bar { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; }
-    .wd-item {
-      background: #0b1326; border: 1px solid #1e2f54; border-radius: 12px;
-      padding: 10px 12px; margin-top: 8px; display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    .captcha-box {
+      background: #091122; border: 1px dashed #38bdf8; border-radius: 12px;
+      padding: 14px; text-align: center; font-size: 22px; font-weight: 800;
+      letter-spacing: 4px; color: #38bdf8; margin-bottom: 10px;
+    }
+    .history-item {
+      background: #091122; border: 1px solid #1d2e52; border-radius: 12px;
+      padding: 10px 12px; margin-top: 8px; display: flex; justify-content: space-between; align-items: center;
     }
     .badge { font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 999px; }
     .pending { background: #f59e0b; color: #1e1b4b; }
     .paid { background: #10b981; color: #052e16; }
     .rejected { background: #ef4444; color: #fff; }
-    .ad-link-row { display: flex; gap: 8px; margin-bottom: 10px; }
-    .ad-link-row a.btn { flex: 1; }
-    .progress-track {
-      width: 100%; height: 10px; background: #0b1326; border: 1px solid #1e2f54;
-      border-radius: 999px; overflow: hidden; margin: 10px 0;
-    }
-    .progress-fill { height: 100%; background: linear-gradient(90deg, #38bdf8, #10b981); transition: width 0.25s ease; }
   </style>
 </head>
 <body>
   <div class="wrap">
-    <!-- Header -->
-    <div class="card">
-      <div class="top-bar">
-        <h1 style="color:#38bdf8; margin:0; font-size:22px;">💎 AdEarn Lite</h1>
-        <button class="btn-dark mini" onclick="toggleAdminView()">👑 Admin</button>
+    <!-- Auth Card -->
+    <div class="card" id="authCard">
+      <h1 style="color:#38bdf8;">⚡ GeoCash Lite</h1>
+      <p class="muted">অ্যাকাউন্ট খুলুন বা লগইন করে অ্যাড, ক্যাপচা ও কুইজ থেকে আয় শুরু করুন।</p>
+      <div class="grid-2" style="margin-bottom:10px;">
+        <button class="btn-blue" id="tabLogin" onclick="setAuthMode('login')">লগইন</button>
+        <button class="btn-dark" id="tabSignup" onclick="setAuthMode('signup')">সাইনআপ</button>
       </div>
-      <p class="muted">অ্যাড দেখুন, পয়েন্ট জমান, আর সহজে ক্যাশ আউট করুন।</p>
-      <div class="stats">
-        <div class="box"><span class="muted">ব্যালেন্স</span><strong id="balance">৳0.00</strong></div>
-        <div class="box"><span class="muted">আজকের অ্যাড</span><strong id="todayCount">0/20</strong></div>
-        <div class="box"><span class="muted">আপনার প্রফিট</span><strong id="ownerProfit" style="color:#34d399;">৳0.00</strong></div>
+      <div id="signupFields" style="display:none;">
+        <input id="authName" placeholder="আপনার নাম" />
       </div>
+      <input id="authEmail" type="email" placeholder="Gmail / ইমেইল" />
+      <input id="authPass" type="password" placeholder="পাসওয়ার্ড" />
+      <button class="btn-green" id="authSubmitBtn" onclick="handleAuth()">লগইন করুন</button>
+      <div class="msg" id="authMsg"></div>
     </div>
 
-    <!-- Top Banner Ad Slot (Adsterra) -->
-    <div class="ad-box" id="ad-top">
-      <div class="ad-label">SPONSORED • TOP BANNER</div>
-      <script>
-        atOptions = {
-          'key' : '119ae07873182013af9b8926fde1ff80',
-          'format' : 'iframe',
-          'height' : 50,
-          'width' : 320,
-          'params' : {}
-        };
-      </script>
-      <script data-cfasync="false" src="https://bicea.org/22/119ae07873182013af9b8926fde1ff80/invoke.js"></script>
-    </div>
-
-    <!-- User View -->
-    <div id="userView">
+    <!-- App Card -->
+    <div id="appShell" style="display:none;">
       <div class="card">
-        <h3>🎬 অ্যাড দেখে আয় করুন</h3>
-        <p class="muted" id="adSlotInfo">নিচের লিংকে গিয়ে ১০ সেকেন্ড অপেক্ষা করলে প্রতি অ্যাডে ৳২.০০ যোগ হবে।</p>
-        <div class="progress-track">
-          <div class="progress-fill" id="progressFill" style="width:0%;"></div>
+        <div class="row">
+          <div>
+            <h2 id="userGreeting" style="margin:0; color:#38bdf8;">স্বাগতম</h2>
+            <div class="muted" id="userEmailLabel"></div>
+          </div>
+          <button class="btn-dark mini" onclick="logout()">লগআউট</button>
         </div>
-        <div class="ad-link-row">
-          <a class="btn btn-purple" id="directAdLink" href="https://www.google.com" target="_blank" rel="noopener noreferrer">
-            অ্যাড লিংক খুলুন (1/3)
-          </a>
-          <button type="button" class="btn-dark mini" onclick="nextAdLink()">পরের লিংক</button>
+        <div class="grid-3">
+          <div class="box"><span class="muted">ব্যালেন্স</span><strong id="balanceText">৳0.00</strong></div>
+          <div class="box"><span class="muted">আজকের কাজ</span><strong id="tasksText">0/30</strong></div>
+          <div class="box"><span class="muted">মোট আয়</span><strong id="earnedText" style="color:#34d399;">৳0.00</strong></div>
         </div>
-        <button class="btn-green" id="claimBtn" onclick="claimAd()">অ্যাড দেখা শেষ — রিওয়ার্ড নিন</button>
-        <div class="msg" id="statusMsg"></div>
       </div>
 
-      <div class="card">
+      <div class="tabs">
+        <button class="active" data-tab="ad" onclick="switchTab('ad')">📺 অ্যাড</button>
+        <button data-tab="captcha" onclick="switchTab('captcha')">🔐 ক্যাপচা</button>
+        <button data-tab="quiz" onclick="switchTab('quiz')">🧠 কুইজ</button>
+        <button data-tab="wallet" onclick="switchTab('wallet')">💸 ওয়ালেট</button>
+      </div>
+
+      <!-- Ad Visit Tab -->
+      <div class="card tab-panel" id="panel-ad">
+        <h3>📺 অ্যাড ভিজিট টাস্ক</h3>
+        <p class="muted">লিংক খুলে ১০ সেকেন্ড অপেক্ষা করলে ৳২.০০ পাবেন।</p>
+        <a class="btn btn-purple" id="adVisitLink" href="https://www.google.com" target="_blank" rel="noopener noreferrer" style="margin-bottom:10px;">
+          অ্যাড লিংক খুলুন
+        </a>
+        <button class="btn-green" id="adClaimBtn" onclick="claimAdVisit()">রিওয়ার্ড নিন (+৳2.00)</button>
+        <div class="msg" id="adMsg"></div>
+      </div>
+
+      <!-- Captcha Tab -->
+      <div class="card tab-panel" id="panel-captcha" style="display:none;">
+        <h3>🔐 ক্যাপচা পূরণ</h3>
+        <p class="muted">নিচের কোডটি সঠিকভাবে লিখে ৳১.৫০ আয় করুন।</p>
+        <div class="captcha-box" id="captchaCode">A7K9</div>
+        <input id="captchaInput" placeholder="উপরের কোড লিখুন" />
+        <button class="btn-green" onclick="submitCaptcha()">যাচাই ও রিওয়ার্ড নিন</button>
+        <div class="msg" id="captchaMsg"></div>
+      </div>
+
+      <!-- Quiz Tab -->
+      <div class="card tab-panel" id="panel-quiz" style="display:none;">
+        <h3>🧠 কুইজ টাস্ক</h3>
+        <p class="muted" id="quizQuestion">বাংলাদেশের রাজধানী কোনটি?</p>
+        <select id="quizAnswer">
+          <option value="Dhaka">ঢাকা</option>
+          <option value="Chattogram">চট্টগ্রাম</option>
+          <option value="Khulna">খুলনা</option>
+        </select>
+        <button class="btn-green" onclick="submitQuiz()">উত্তর জমা দিন (+৳3.00)</button>
+        <div class="msg" id="quizMsg"></div>
+      </div>
+
+      <!-- Wallet Tab -->
+      <div class="card tab-panel" id="panel-wallet" style="display:none;">
         <h3>💸 ক্যাশ আউট</h3>
-        <select id="method">
+        <select id="wdMethod">
           <option value="bKash">bKash</option>
           <option value="Nagad">Nagad</option>
+          <option value="Mobile Recharge">Mobile Recharge</option>
         </select>
-        <input id="phone" type="tel" placeholder="মোবাইল নম্বর (যেমন: 017xxxxxxxx)" />
-        <input id="amount" type="number" placeholder="পরিমাণ (সর্বনিম্ন ৳২০)" />
-        <button class="btn-blue" onclick="withdraw()">উইথড্র রিকোয়েস্ট দিন</button>
+        <input id="wdPhone" type="tel" placeholder="মোবাইল নম্বর" />
+        <input id="wdAmount" type="number" placeholder="পরিমাণ (সর্বনিম্ন ৳২০)" />
+        <button class="btn-blue" onclick="requestWithdraw()">উইথড্র রিকোয়েস্ট পাঠান</button>
         <div class="msg" id="wdMsg"></div>
-      </div>
 
-      <div class="card">
-        <h3>🕒 আপনার উইথড্র হিস্ট্রি</h3>
-        <div id="userWithdrawHistory" class="muted">এখনো কোনো উইথড্র রিকোয়েস্ট নেই।</div>
+        <h3 style="margin-top:16px;">🕒 হিস্ট্রি</h3>
+        <div id="wdHistory" class="muted">কোনো রিকোয়েস্ট নেই।</div>
       </div>
-    </div>
-
-    <!-- Admin View -->
-    <div id="adminView" style="display:none;">
-      <div class="card" id="adminLoginBox">
-        <h3>🔐 Admin PIN লগইন</h3>
-        <input id="adminPinInput" type="password" placeholder="Admin PIN লিখুন (ডিফল্ট: 1234)" />
-        <button class="btn-green" onclick="loginAdmin()">লগইন</button>
-        <div class="msg" id="adminLoginMsg"></div>
-      </div>
-
-      <div id="adminPanel" style="display:none;">
-        <div class="card">
-          <div class="top-bar">
-            <h3 style="margin:0;">📋 উইথড্র রিকোয়েস্টসমূহ</h3>
-            <button class="btn-dark mini" onclick="logoutAdmin()">লগআউট</button>
-          </div>
-          <div id="withdrawList" class="muted">কোনো রিকোয়েস্ট নেই।</div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Bottom Banner Ad Slot (Isolated iframe so it doesn't conflict with Top Banner) -->
-    <div class="ad-box" id="ad-bottom">
-      <div class="ad-label">SPONSORED • BOTTOM BANNER</div>
-      <div id="banner-bottom-mount"></div>
     </div>
   </div>
 
   <script>
-    const CONFIG = {
-      adminPin: '1234',
-      dailyLimit: 20,
-      userReward: 2.00,
-      ownerCut: 1.00,
-      cooldownSec: 10,
-      directLinks: [
-        { name: 'Adsterra Direct #1', url: 'https://www.google.com' },
-        { name: 'Direct Link #2', url: 'https://example.com' },
-        { name: 'Direct Link #3', url: 'https://www.google.com' }
-      ],
-      bottomBanner: {
-        key: '119ae07873182013af9b8926fde1ff80',
-        width: 320,
-        height: 50,
-        scriptSrc: 'https://bicea.org/22/119ae07873182013af9b8926fde1ff80/invoke.js'
-      }
-    };
-
+    const STORAGE_KEY = 'geocash_lite_users_v1';
+    const DAILY_TASK_LIMIT = 30;
     const todayKey = new Date().toISOString().slice(0, 10);
-    let isAdminLoggedIn = false;
-    let activeLinkIdx = 0;
-    let timerInterval = null;
 
-    let state = JSON.parse(localStorage.getItem('adearn_lite_v4') || 'null') || {
-      date: todayKey,
-      balance: 0,
-      ownerProfit: 0,
-      todayCount: 0,
-      lastClickAt: 0,
-      openedAd: false,
-      withdrawals: []
-    };
+    let authMode = 'login';
+    let currentUserEmail = localStorage.getItem('geocash_active_email') || '';
+    let adClickedAt = 0;
+    let currentCaptcha = '';
 
-    if (state.date !== todayKey) {
-      state.date = todayKey;
-      state.todayCount = 0;
-      state.openedAd = false;
-    }
-    if (!Array.isArray(state.withdrawals)) state.withdrawals = [];
+    const QUIZZES = [
+      { q: 'বাংলাদেশের রাজধানী কোনটি?', ans: 'Dhaka', opts: [['Dhaka', 'ঢাকা'], ['Chattogram', 'চট্টগ্রাম'], ['Khulna', 'খুলনা']] },
+      { q: '২ + ৫ সমান কত?', ans: '7', opts: [['5', '৫'], ['7', '৭'], ['9', '৯']] },
+      { q: 'সূর্য কোন দিকে ওঠে?', ans: 'East', opts: [['East', 'পূর্ব'], ['West', 'পশ্চিম'], ['North', 'উত্তর']] }
+    ];
+    let quizIndex = 0;
 
-    function mountBottomBanner() {
-      const mount = document.getElementById('banner-bottom-mount');
-      if (!mount) return;
-      const b = CONFIG.bottomBanner;
-      const iframe = document.createElement('iframe');
-      iframe.style.width = b.width + 'px';
-      iframe.style.height = b.height + 'px';
-      iframe.style.border = '0';
-      iframe.style.maxWidth = '100%';
-      iframe.loading = 'lazy';
-      iframe.srcdoc = `<!doctype html><html><body style="margin:0;padding:0;background:transparent;display:flex;justify-content:center;"><script>atOptions={'key':'${b.key}','format':'iframe','height':${b.height},'width':${b.width},'params':{}};<\/script><script data-cfasync="false" src="${b.scriptSrc}"><\/script></body></html>`;
-      mount.innerHTML = '';
-      mount.appendChild(iframe);
+    function loadUsers() {
+      return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
     }
 
-    function syncAdLinkUI() {
-      const current = CONFIG.directLinks[activeLinkIdx] || CONFIG.directLinks[0];
-      const linkEl = document.getElementById('directAdLink');
-      linkEl.href = current.url;
-      linkEl.textContent = `অ্যাড লিংক খুলুন (${activeLinkIdx + 1}/${CONFIG.directLinks.length})`;
-      document.getElementById('adSlotInfo').textContent =
-        `স্লট: ${current.name} • ১০ সেকেন্ড অপেক্ষা করে রিওয়ার্ড নিন (৳${CONFIG.userReward.toFixed(2)})।`;
+    function saveUsers(users) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(users));
     }
 
-    function nextAdLink() {
-      activeLinkIdx = (activeLinkIdx + 1) % CONFIG.directLinks.length;
-      syncAdLinkUI();
-      setMsg('পরের অ্যাড লিংক প্রস্তুত।');
+    function getUser() {
+      const users = loadUsers();
+      const u = users[currentUserEmail];
+      if (!u) return null;
+      if (u.date !== todayKey) {
+        u.date = todayKey;
+        u.todayTasks = 0;
+        users[currentUserEmail] = u;
+        saveUsers(users);
+      }
+      return u;
     }
 
-    function startCountdown() {
-      clearInterval(timerInterval);
-      const claimBtn = document.getElementById('claimBtn');
-      const tick = () => {
-        if (!state.openedAd || !state.lastClickAt) {
-          claimBtn.textContent = 'অ্যাড দেখা শেষ — রিওয়ার্ড নিন';
+    function updateUser(mutator) {
+      const users = loadUsers();
+      const u = users[currentUserEmail];
+      if (!u) return;
+      mutator(u);
+      users[currentUserEmail] = u;
+      saveUsers(users);
+      renderApp();
+    }
+
+    function setAuthMode(mode) {
+      authMode = mode;
+      document.getElementById('tabLogin').className = mode === 'login' ? 'btn-blue' : 'btn-dark';
+      document.getElementById('tabSignup').className = mode === 'signup' ? 'btn-blue' : 'btn-dark';
+      document.getElementById('signupFields').style.display = mode === 'signup' ? 'block' : 'none';
+      document.getElementById('authSubmitBtn').textContent = mode === 'login' ? 'লগইন করুন' : 'অ্যাকাউন্ট তৈরি করুন';
+      document.getElementById('authMsg').textContent = '';
+    }
+
+    function handleAuth() {
+      const name = document.getElementById('authName').value.trim();
+      const email = document.getElementById('authEmail').value.trim().toLowerCase();
+      const pass = document.getElementById('authPass').value;
+      const msg = document.getElementById('authMsg');
+
+      if (!email || !pass) {
+        msg.style.color = '#f87171';
+        msg.textContent = 'ইমেইল ও পাসওয়ার্ড দিন।';
+        return;
+      }
+
+      const users = loadUsers();
+      if (authMode === 'signup') {
+        if (users[email]) {
+          msg.style.color = '#f87171';
+          msg.textContent = 'এই ইমেইলে আগেই অ্যাকাউন্ট আছে।';
           return;
         }
-        const remain = Math.ceil(CONFIG.cooldownSec - (Date.now() - state.lastClickAt) / 1000);
-        if (remain > 0) {
-          claimBtn.textContent = `অপেক্ষা করুন (${remain} সেকেন্ড)...`;
-        } else {
-          claimBtn.textContent = 'রিওয়ার্ড সংগ্রহ করুন (+৳2.00)';
-          clearInterval(timerInterval);
+        users[email] = {
+          name: name || email.split('@')[0],
+          email,
+          pass,
+          date: todayKey,
+          balance: 0,
+          earned: 0,
+          todayTasks: 0,
+          withdrawals: []
+        };
+        saveUsers(users);
+      } else {
+        if (!users[email] || users[email].pass !== pass) {
+          msg.style.color = '#f87171';
+          msg.textContent = 'ভুল ইমেইল বা পাসওয়ার্ড।';
+          return;
         }
-      };
-      tick();
-      timerInterval = setInterval(tick, 1000);
+      }
+
+      currentUserEmail = email;
+      localStorage.setItem('geocash_active_email', email);
+      syncSession();
     }
 
-    document.getElementById('directAdLink').addEventListener('click', () => {
-      state.lastClickAt = Date.now();
-      state.openedAd = true;
-      activeLinkIdx = (activeLinkIdx + 1) % CONFIG.directLinks.length;
-      save();
-      syncAdLinkUI();
-      startCountdown();
-      setMsg('টাইমার শুরু হয়েছে—১০ সেকেন্ড পর রিওয়ার্ড নিন।');
+    function logout() {
+      currentUserEmail = '';
+      localStorage.removeItem('geocash_active_email');
+      syncSession();
+    }
+
+    function switchTab(tab) {
+      document.querySelectorAll('.tabs button').forEach(b => {
+        b.classList.toggle('active', b.dataset.tab === tab);
+      });
+      document.querySelectorAll('.tab-panel').forEach(p => {
+        p.style.display = p.id === 'panel-' + tab ? 'block' : 'none';
+      });
+    }
+
+    function generateCaptcha() {
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      currentCaptcha = Array.from({ length: 4 }, () => chars[Math.floor(Math.random() * chars.length)]).join('');
+      document.getElementById('captchaCode').textContent = currentCaptcha;
+    }
+
+    function renderQuiz() {
+      const item = QUIZZES[quizIndex % QUIZZES.length];
+      document.getElementById('quizQuestion').textContent = item.q;
+      document.getElementById('quizAnswer').innerHTML = item.opts
+        .map(([val, label]) => `<option value="${val}">${label}</option>`)
+        .join('');
+    }
+
+    function canDoTask(u, msgId) {
+      if (u.todayTasks >= DAILY_TASK_LIMIT) {
+        const el = document.getElementById(msgId);
+        el.style.color = '#f87171';
+        el.textContent = 'আজকের ৩০টি টাস্ক শেষ!';
+        return false;
+      }
+      return true;
+    }
+
+    document.getElementById('adVisitLink').addEventListener('click', () => {
+      adClickedAt = Date.now();
+      const el = document.getElementById('adMsg');
+      el.style.color = '#34d399';
+      el.textContent = '১০ সেকেন্ড অপেক্ষা করে রিওয়ার্ড নিন।';
     });
 
-    function save() {
-      localStorage.setItem('adearn_lite_v4', JSON.stringify(state));
-      render();
+    function claimAdVisit() {
+      const u = getUser();
+      const el = document.getElementById('adMsg');
+      if (!u || !canDoTask(u, 'adMsg')) return;
+      if (!adClickedAt || (Date.now() - adClickedAt) / 1000 < 10) {
+        el.style.color = '#f87171';
+        el.textContent = 'আগে লিংক খুলে ১০ সেকেন্ড অপেক্ষা করুন।';
+        return;
+      }
+      adClickedAt = 0;
+      updateUser(user => {
+        user.balance += 2;
+        user.earned += 2;
+        user.todayTasks += 1;
+      });
+      el.style.color = '#34d399';
+      el.textContent = '৳২.০০ যোগ হয়েছে!';
     }
 
-    function setMsg(text, isErr = false) {
-      const el = document.getElementById('statusMsg');
-      el.style.color = isErr ? '#f87171' : '#34d399';
-      el.textContent = text;
+    function submitCaptcha() {
+      const u = getUser();
+      const el = document.getElementById('captchaMsg');
+      if (!u || !canDoTask(u, 'captchaMsg')) return;
+      const val = document.getElementById('captchaInput').value.trim().toUpperCase();
+      if (val !== currentCaptcha) {
+        el.style.color = '#f87171';
+        el.textContent = 'ক্যাপচা মেলেনি, আবার চেষ্টা করুন।';
+        return;
+      }
+      document.getElementById('captchaInput').value = '';
+      generateCaptcha();
+      updateUser(user => {
+        user.balance += 1.5;
+        user.earned += 1.5;
+        user.todayTasks += 1;
+      });
+      el.style.color = '#34d399';
+      el.textContent = 'সঠিক! ৳১.৫০ যোগ হয়েছে।';
     }
 
-    function claimAd() {
-      if (state.todayCount >= CONFIG.dailyLimit) {
-        return setMsg('আজকের ২০টি অ্যাড শেষ! আগামীকাল আবার আসুন।', true);
+    function submitQuiz() {
+      const u = getUser();
+      const el = document.getElementById('quizMsg');
+      if (!u || !canDoTask(u, 'quizMsg')) return;
+      const item = QUIZZES[quizIndex % QUIZZES.length];
+      const chosen = document.getElementById('quizAnswer').value;
+      quizIndex += 1;
+      renderQuiz();
+      if (chosen !== item.ans) {
+        el.style.color = '#f87171';
+        el.textContent = 'ভুল উত্তর! পরের কুইজ চেষ্টা করুন।';
+        return;
       }
-      if (!state.openedAd || !state.lastClickAt) {
-        return setMsg('আগে "অ্যাড লিংক খুলুন" বাটনে চাপুন।', true);
-      }
-      const elapsed = (Date.now() - state.lastClickAt) / 1000;
-      if (elapsed < CONFIG.cooldownSec) {
-        return setMsg(`আরও ${Math.ceil(CONFIG.cooldownSec - elapsed)} সেকেন্ড অপেক্ষা করুন।`, true);
-      }
-
-      state.balance += CONFIG.userReward;
-      state.ownerProfit += CONFIG.ownerCut;
-      state.todayCount += 1;
-      state.openedAd = false;
-      clearInterval(timerInterval);
-      save();
-      document.getElementById('claimBtn').textContent = 'অ্যাড দেখা শেষ — রিওয়ার্ড নিন';
-      setMsg(`অভিনন্দন! ৳${CONFIG.userReward.toFixed(2)} ব্যালেন্সে যোগ হয়েছে।`);
+      updateUser(user => {
+        user.balance += 3;
+        user.earned += 3;
+        user.todayTasks += 1;
+      });
+      el.style.color = '#34d399';
+      el.textContent = 'সঠিক উত্তর! ৳৩.০০ যোগ হয়েছে।';
     }
 
-    function withdraw() {
-      const method = document.getElementById('method').value;
-      const phone = document.getElementById('phone').value.trim();
-      const amount = Number(document.getElementById('amount').value);
-      const wdMsg = document.getElementById('wdMsg');
+    function requestWithdraw() {
+      const u = getUser();
+      const el = document.getElementById('wdMsg');
+      const method = document.getElementById('wdMethod').value;
+      const phone = document.getElementById('wdPhone').value.trim();
+      const amount = Number(document.getElementById('wdAmount').value);
 
       if (!phone || amount < 20) {
-        wdMsg.style.color = '#f87171';
-        wdMsg.textContent = 'সঠিক নম্বর ও সর্বনিম্ন ৳২০ দিন।';
+        el.style.color = '#f87171';
+        el.textContent = 'সঠিক নম্বর ও সর্বনিম্ন ৳২০ দিন।';
         return;
       }
-      if (amount > state.balance) {
-        wdMsg.style.color = '#f87171';
-        wdMsg.textContent = 'পর্যাপ্ত ব্যালেন্স নেই।';
+      if (amount > u.balance) {
+        el.style.color = '#f87171';
+        el.textContent = 'পর্যাপ্ত ব্যালেন্স নেই।';
         return;
       }
 
-      state.balance -= amount;
-      state.withdrawals.unshift({
-        id: 'w_' + Date.now(),
-        method,
-        phone,
-        amount,
-        status: 'pending'
+      updateUser(user => {
+        user.balance -= amount;
+        user.withdrawals.unshift({
+          id: 'w_' + Date.now(),
+          method,
+          phone,
+          amount,
+          status: 'pending'
+        });
       });
-      document.getElementById('phone').value = '';
-      document.getElementById('amount').value = '';
-      save();
-      wdMsg.style.color = '#34d399';
-      wdMsg.textContent = `${method} (${phone}) এ ৳${amount} রিকোয়েস্ট জমা হয়েছে।`;
+      document.getElementById('wdPhone').value = '';
+      document.getElementById('wdAmount').value = '';
+      el.style.color = '#34d399';
+      el.textContent = 'উইথড্র রিকোয়েস্ট জমা হয়েছে।';
     }
 
-    function toggleAdminView() {
-      const adminView = document.getElementById('adminView');
-      const userView = document.getElementById('userView');
-      const openAdmin = adminView.style.display === 'none';
-      adminView.style.display = openAdmin ? 'block' : 'none';
-      userView.style.display = openAdmin ? 'none' : 'block';
-      renderAdmin();
-    }
+    function renderApp() {
+      const u = getUser();
+      if (!u) return;
+      document.getElementById('userGreeting').textContent = `স্বাগতম, ${u.name}`;
+      document.getElementById('userEmailLabel').textContent = u.email;
+      document.getElementById('balanceText').textContent = `৳${u.balance.toFixed(2)}`;
+      document.getElementById('tasksText').textContent = `${u.todayTasks}/${DAILY_TASK_LIMIT}`;
+      document.getElementById('earnedText').textContent = `৳${u.earned.toFixed(2)}`;
 
-    function loginAdmin() {
-      const pin = document.getElementById('adminPinInput').value.trim();
-      const msg = document.getElementById('adminLoginMsg');
-      if (pin !== CONFIG.adminPin) {
-        msg.style.color = '#f87171';
-        msg.textContent = 'ভুল PIN!';
-        return;
-      }
-      isAdminLoggedIn = true;
-      msg.textContent = '';
-      renderAdmin();
-    }
-
-    function logoutAdmin() {
-      isAdminLoggedIn = false;
-      document.getElementById('adminPinInput').value = '';
-      renderAdmin();
-    }
-
-    function decideWithdraw(id, status) {
-      if (!isAdminLoggedIn) return;
-      const item = state.withdrawals.find(w => w.id === id);
-      if (!item || item.status !== 'pending') return;
-      item.status = status;
-      if (status === 'rejected') state.balance += Number(item.amount);
-      save();
-    }
-
-    function renderAdmin() {
-      document.getElementById('adminLoginBox').style.display = isAdminLoggedIn ? 'none' : 'block';
-      document.getElementById('adminPanel').style.display = isAdminLoggedIn ? 'block' : 'none';
-
-      const listEl = document.getElementById('withdrawList');
-      if (!state.withdrawals.length) {
-        listEl.innerHTML = '<div class="muted">কোনো রিকোয়েস্ট নেই।</div>';
-        return;
-      }
-
-      listEl.innerHTML = state.withdrawals.map(w => `
-        <div class="wd-item">
-          <div>
-            <strong>${w.method} • ৳${Number(w.amount).toFixed(2)}</strong>
-            <div class="muted">${w.phone}</div>
-          </div>
-          <div style="display:flex; gap:6px; align-items:center;">
-            ${w.status === 'pending' ? `
-              <button class="btn-green mini" onclick="decideWithdraw('${w.id}','paid')">Paid</button>
-              <button class="btn-red mini" onclick="decideWithdraw('${w.id}','rejected')">Reject</button>
-            ` : `<span class="badge ${w.status}">${w.status}</span>`}
-          </div>
-        </div>
-      `).join('');
-    }
-
-    function render() {
-      document.getElementById('balance').textContent = `৳${state.balance.toFixed(2)}`;
-      document.getElementById('todayCount').textContent = `${state.todayCount}/${CONFIG.dailyLimit}`;
-      document.getElementById('ownerProfit').textContent = `৳${state.ownerProfit.toFixed(2)}`;
-      document.getElementById('progressFill').style.width = `${Math.min(100, (state.todayCount / CONFIG.dailyLimit) * 100)}%`;
-      document.getElementById('claimBtn').disabled = state.todayCount >= CONFIG.dailyLimit;
-
-      const histEl = document.getElementById('userWithdrawHistory');
-      if (!state.withdrawals.length) {
-        histEl.innerHTML = '<div class="muted">এখনো কোনো উইথড্র রিকোয়েস্ট নেই।</div>';
+      const histEl = document.getElementById('wdHistory');
+      if (!u.withdrawals.length) {
+        histEl.innerHTML = '<div class="muted">কোনো রিকোয়েস্ট নেই।</div>';
       } else {
-        histEl.innerHTML = state.withdrawals.map(w => `
-          <div class="wd-item">
+        histEl.innerHTML = u.withdrawals.map(w => `
+          <div class="history-item">
             <div>
               <strong>${w.method} • ৳${Number(w.amount).toFixed(2)}</strong>
               <div class="muted">${w.phone}</div>
@@ -406,13 +417,20 @@
           </div>
         `).join('');
       }
-      renderAdmin();
     }
 
-    mountBottomBanner();
-    syncAdLinkUI();
-    render();
-    if (state.openedAd) startCountdown();
+    function syncSession() {
+      const loggedIn = Boolean(getUser());
+      document.getElementById('authCard').style.display = loggedIn ? 'none' : 'block';
+      document.getElementById('appShell').style.display = loggedIn ? 'block' : 'none';
+      if (loggedIn) {
+        generateCaptcha();
+        renderQuiz();
+        renderApp();
+      }
+    }
+
+    syncSession();
   </script>
 </body>
 </html>
