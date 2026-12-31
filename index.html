@@ -28,7 +28,7 @@
     button.mini { width: auto; padding: 6px 10px; font-size: 12px; border-radius: 8px; }
     .btn-blue { background: #2563eb; color: #fff; }
     .btn-green { background: #10b981; color: #052e16; }
-    .btn-purple { background: #7c3aed; color: #fff; margin-bottom: 10px; }
+    .btn-purple { background: #7c3aed; color: #fff; }
     .btn-dark { background: #1e293b; color: #cbd5e1; border: 1px solid #334155; }
     .btn-red { background: #ef4444; color: #fff; }
     button:disabled { opacity: 0.5; cursor: not-allowed; }
@@ -53,14 +53,20 @@
     .paid { background: #10b981; color: #052e16; }
     .rejected { background: #ef4444; color: #fff; }
     .ad-link-row { display: flex; gap: 8px; margin-bottom: 10px; }
-    .ad-link-row a.btn { flex: 1; margin-bottom: 0; }
+    .ad-link-row a.btn { flex: 1; }
+    .progress-track {
+      width: 100%; height: 10px; background: #0b1326; border: 1px solid #1e2f54;
+      border-radius: 999px; overflow: hidden; margin: 10px 0;
+    }
+    .progress-fill { height: 100%; background: linear-gradient(90deg, #38bdf8, #10b981); transition: width 0.25s ease; }
   </style>
 </head>
 <body>
   <div class="wrap">
+    <!-- Header -->
     <div class="card">
       <div class="top-bar">
-        <h1 style="color:#38bdf8; margin:0;">💎 AdEarn Lite</h1>
+        <h1 style="color:#38bdf8; margin:0; font-size:22px;">💎 AdEarn Lite</h1>
         <button class="btn-dark mini" onclick="toggleAdminView()">👑 Admin</button>
       </div>
       <p class="muted">অ্যাড দেখুন, পয়েন্ট জমান, আর সহজে ক্যাশ আউট করুন।</p>
@@ -71,31 +77,37 @@
       </div>
     </div>
 
-    <!-- 1. Top Banner Slot -->
+    <!-- Top Banner Ad Slot (Adsterra) -->
     <div class="ad-box" id="ad-top">
       <div class="ad-label">SPONSORED • TOP BANNER</div>
-      <div id="banner-top-mount"></div>
+      <script>
+        atOptions = {
+          'key' : '119ae07873182013af9b8926fde1ff80',
+          'format' : 'iframe',
+          'height' : 50,
+          'width' : 320,
+          'params' : {}
+        };
+      </script>
+      <script data-cfasync="false" src="https://bicea.org/22/119ae07873182013af9b8926fde1ff80/invoke.js"></script>
     </div>
 
     <!-- User View -->
     <div id="userView">
       <div class="card">
         <h3>🎬 অ্যাড দেখে আয় করুন</h3>
-        <p class="muted" id="adSlotInfo">নিচের লিংকে গিয়ে ১০ সেকেন্ড অপেক্ষা করলে প্রতি অ্যাডে ৳২.০০ যোগ হবে (আপনার শেয়ার ৳১.০০)।</p>
+        <p class="muted" id="adSlotInfo">নিচের লিংকে গিয়ে ১০ সেকেন্ড অপেক্ষা করলে প্রতি অ্যাডে ৳২.০০ যোগ হবে।</p>
+        <div class="progress-track">
+          <div class="progress-fill" id="progressFill" style="width:0%;"></div>
+        </div>
         <div class="ad-link-row">
-          <a class="btn btn-purple" id="directAdLink" href="https://bicea.org/22/119ae07873182013af9b8926fde1ff80/invoke.js" target="_blank" rel="noopener noreferrer">
-            অ্যাড লিংক খুলুন
+          <a class="btn btn-purple" id="directAdLink" href="https://www.google.com" target="_blank" rel="noopener noreferrer">
+            অ্যাড লিংক খুলুন (1/3)
           </a>
           <button type="button" class="btn-dark mini" onclick="nextAdLink()">পরের লিংক</button>
         </div>
         <button class="btn-green" id="claimBtn" onclick="claimAd()">অ্যাড দেখা শেষ — রিওয়ার্ড নিন</button>
         <div class="msg" id="statusMsg"></div>
-      </div>
-
-      <!-- 2. Mid Banner Slot -->
-      <div class="ad-box" id="ad-mid">
-        <div class="ad-label">SPONSORED • MID BANNER</div>
-        <div id="banner-mid-mount"></div>
       </div>
 
       <div class="card">
@@ -108,6 +120,11 @@
         <input id="amount" type="number" placeholder="পরিমাণ (সর্বনিম্ন ৳২০)" />
         <button class="btn-blue" onclick="withdraw()">উইথড্র রিকোয়েস্ট দিন</button>
         <div class="msg" id="wdMsg"></div>
+      </div>
+
+      <div class="card">
+        <h3>🕒 আপনার উইথড্র হিস্ট্রি</h3>
+        <div id="userWithdrawHistory" class="muted">এখনো কোনো উইথড্র রিকোয়েস্ট নেই।</div>
       </div>
     </div>
 
@@ -131,7 +148,7 @@
       </div>
     </div>
 
-    <!-- 3. Bottom Banner Slot -->
+    <!-- Bottom Banner Ad Slot (Isolated iframe so it doesn't conflict with Top Banner) -->
     <div class="ad-box" id="ad-bottom">
       <div class="ad-label">SPONSORED • BOTTOM BANNER</div>
       <div id="banner-bottom-mount"></div>
@@ -139,34 +156,31 @@
   </div>
 
   <script>
-    // এখানে আপনার সব Ad Network / Direct Link যোগ করুন
-    const AD_CONFIG = {
+    const CONFIG = {
+      adminPin: '1234',
+      dailyLimit: 20,
+      userReward: 2.00,
+      ownerCut: 1.00,
+      cooldownSec: 10,
       directLinks: [
         { name: 'Adsterra Direct #1', url: 'https://www.google.com' },
-        { name: 'Propeller / Backup #2', url: 'https://example.com' }
+        { name: 'Direct Link #2', url: 'https://example.com' },
+        { name: 'Direct Link #3', url: 'https://www.google.com' }
       ],
-      banners: [
-        {
-          mountId: 'banner-top-mount',
-          key: '119ae07873182013af9b8926fde1ff80',
-          width: 320,
-          height: 50,
-          scriptSrc: 'https://bicea.org/22/119ae07873182013af9b8926fde1ff80/invoke.js'
-        }
-      ]
+      bottomBanner: {
+        key: '119ae07873182013af9b8926fde1ff80',
+        width: 320,
+        height: 50,
+        scriptSrc: 'https://bicea.org/22/119ae07873182013af9b8926fde1ff80/invoke.js'
+      }
     };
-
-    const ADMIN_PIN = '1234';
-    const DAILY_LIMIT = 20;
-    const USER_REWARD = 2.00;
-    const OWNER_CUT = 1.00;
-    const COOLDOWN_SEC = 10;
 
     const todayKey = new Date().toISOString().slice(0, 10);
     let isAdminLoggedIn = false;
     let activeLinkIdx = 0;
+    let timerInterval = null;
 
-    let state = JSON.parse(localStorage.getItem('adearn_lite_v3') || 'null') || {
+    let state = JSON.parse(localStorage.getItem('adearn_lite_v4') || 'null') || {
       date: todayKey,
       balance: 0,
       ownerProfit: 0,
@@ -183,60 +197,68 @@
     }
     if (!Array.isArray(state.withdrawals)) state.withdrawals = [];
 
-    function injectBanners() {
-      AD_CONFIG.banners.forEach((b) => {
-        const mount = document.getElementById(b.mountId);
-        if (!mount) return;
-        const iframe = document.createElement('iframe');
-        iframe.style.width = b.width + 'px';
-        iframe.style.height = b.height + 'px';
-        iframe.style.border = '0';
-        iframe.style.maxWidth = '100%';
-        iframe.loading = 'lazy';
-        iframe.srcdoc = `
-          <!doctype html><html><body style="margin:0;padding:0;background:transparent;display:flex;justify-content:center;">
-            <script>
-              atOptions = { 'key': '${b.key}', 'format': 'iframe', 'height': ${b.height}, 'width': ${b.width}, 'params': {} };
-            <\/script>
-            <script src="${b.scriptSrc}"><\/script>
-          </body></html>
-        `;
-        mount.innerHTML = '';
-        mount.appendChild(iframe);
-      });
-
-      const mid = document.getElementById('banner-mid-mount');
-      const bot = document.getElementById('banner-bottom-mount');
-      if (mid && !mid.children.length) mid.innerHTML = '<div class="muted">Mid Ad Slot Ready</div>';
-      if (bot && !bot.children.length) bot.innerHTML = '<div class="muted">Bottom Ad Slot Ready</div>';
+    function mountBottomBanner() {
+      const mount = document.getElementById('banner-bottom-mount');
+      if (!mount) return;
+      const b = CONFIG.bottomBanner;
+      const iframe = document.createElement('iframe');
+      iframe.style.width = b.width + 'px';
+      iframe.style.height = b.height + 'px';
+      iframe.style.border = '0';
+      iframe.style.maxWidth = '100%';
+      iframe.loading = 'lazy';
+      iframe.srcdoc = `<!doctype html><html><body style="margin:0;padding:0;background:transparent;display:flex;justify-content:center;"><script>atOptions={'key':'${b.key}','format':'iframe','height':${b.height},'width':${b.width},'params':{}};<\/script><script data-cfasync="false" src="${b.scriptSrc}"><\/script></body></html>`;
+      mount.innerHTML = '';
+      mount.appendChild(iframe);
     }
 
     function syncAdLinkUI() {
-      const current = AD_CONFIG.directLinks[activeLinkIdx] || AD_CONFIG.directLinks[0];
+      const current = CONFIG.directLinks[activeLinkIdx] || CONFIG.directLinks[0];
       const linkEl = document.getElementById('directAdLink');
       linkEl.href = current.url;
-      linkEl.textContent = `অ্যাড লিংক খুলুন (${activeLinkIdx + 1}/${AD_CONFIG.directLinks.length})`;
+      linkEl.textContent = `অ্যাড লিংক খুলুন (${activeLinkIdx + 1}/${CONFIG.directLinks.length})`;
       document.getElementById('adSlotInfo').textContent =
-        `সক্রিয় স্লট: ${current.name} • ১০ সেকেন্ড পর রিওয়ার্ড নিন (৳${USER_REWARD.toFixed(2)}).`;
+        `স্লট: ${current.name} • ১০ সেকেন্ড অপেক্ষা করে রিওয়ার্ড নিন (৳${CONFIG.userReward.toFixed(2)})।`;
     }
 
     function nextAdLink() {
-      activeLinkIdx = (activeLinkIdx + 1) % AD_CONFIG.directLinks.length;
+      activeLinkIdx = (activeLinkIdx + 1) % CONFIG.directLinks.length;
       syncAdLinkUI();
-      setMsg('পরের অ্যাড লিংক লোড হয়েছে।');
+      setMsg('পরের অ্যাড লিংক প্রস্তুত।');
+    }
+
+    function startCountdown() {
+      clearInterval(timerInterval);
+      const claimBtn = document.getElementById('claimBtn');
+      const tick = () => {
+        if (!state.openedAd || !state.lastClickAt) {
+          claimBtn.textContent = 'অ্যাড দেখা শেষ — রিওয়ার্ড নিন';
+          return;
+        }
+        const remain = Math.ceil(CONFIG.cooldownSec - (Date.now() - state.lastClickAt) / 1000);
+        if (remain > 0) {
+          claimBtn.textContent = `অপেক্ষা করুন (${remain} সেকেন্ড)...`;
+        } else {
+          claimBtn.textContent = 'রিওয়ার্ড সংগ্রহ করুন (+৳2.00)';
+          clearInterval(timerInterval);
+        }
+      };
+      tick();
+      timerInterval = setInterval(tick, 1000);
     }
 
     document.getElementById('directAdLink').addEventListener('click', () => {
       state.lastClickAt = Date.now();
       state.openedAd = true;
-      activeLinkIdx = (activeLinkIdx + 1) % AD_CONFIG.directLinks.length;
+      activeLinkIdx = (activeLinkIdx + 1) % CONFIG.directLinks.length;
       save();
       syncAdLinkUI();
+      startCountdown();
       setMsg('টাইমার শুরু হয়েছে—১০ সেকেন্ড পর রিওয়ার্ড নিন।');
     });
 
     function save() {
-      localStorage.setItem('adearn_lite_v3', JSON.stringify(state));
+      localStorage.setItem('adearn_lite_v4', JSON.stringify(state));
       render();
     }
 
@@ -247,23 +269,25 @@
     }
 
     function claimAd() {
-      if (state.todayCount >= DAILY_LIMIT) {
+      if (state.todayCount >= CONFIG.dailyLimit) {
         return setMsg('আজকের ২০টি অ্যাড শেষ! আগামীকাল আবার আসুন।', true);
       }
       if (!state.openedAd || !state.lastClickAt) {
         return setMsg('আগে "অ্যাড লিংক খুলুন" বাটনে চাপুন।', true);
       }
       const elapsed = (Date.now() - state.lastClickAt) / 1000;
-      if (elapsed < COOLDOWN_SEC) {
-        return setMsg(`আরও ${Math.ceil(COOLDOWN_SEC - elapsed)} সেকেন্ড অপেক্ষা করুন।`, true);
+      if (elapsed < CONFIG.cooldownSec) {
+        return setMsg(`আরও ${Math.ceil(CONFIG.cooldownSec - elapsed)} সেকেন্ড অপেক্ষা করুন।`, true);
       }
 
-      state.balance += USER_REWARD;
-      state.ownerProfit += OWNER_CUT;
+      state.balance += CONFIG.userReward;
+      state.ownerProfit += CONFIG.ownerCut;
       state.todayCount += 1;
       state.openedAd = false;
+      clearInterval(timerInterval);
       save();
-      setMsg(`অভিনন্দন! ৳${USER_REWARD.toFixed(2)} যোগ হয়েছে।`);
+      document.getElementById('claimBtn').textContent = 'অ্যাড দেখা শেষ — রিওয়ার্ড নিন';
+      setMsg(`অভিনন্দন! ৳${CONFIG.userReward.toFixed(2)} ব্যালেন্সে যোগ হয়েছে।`);
     }
 
     function withdraw() {
@@ -291,6 +315,8 @@
         amount,
         status: 'pending'
       });
+      document.getElementById('phone').value = '';
+      document.getElementById('amount').value = '';
       save();
       wdMsg.style.color = '#34d399';
       wdMsg.textContent = `${method} (${phone}) এ ৳${amount} রিকোয়েস্ট জমা হয়েছে।`;
@@ -308,7 +334,7 @@
     function loginAdmin() {
       const pin = document.getElementById('adminPinInput').value.trim();
       const msg = document.getElementById('adminLoginMsg');
-      if (pin !== ADMIN_PIN) {
+      if (pin !== CONFIG.adminPin) {
         msg.style.color = '#f87171';
         msg.textContent = 'ভুল PIN!';
         return;
@@ -361,15 +387,32 @@
 
     function render() {
       document.getElementById('balance').textContent = `৳${state.balance.toFixed(2)}`;
-      document.getElementById('todayCount').textContent = `${state.todayCount}/${DAILY_LIMIT}`;
+      document.getElementById('todayCount').textContent = `${state.todayCount}/${CONFIG.dailyLimit}`;
       document.getElementById('ownerProfit').textContent = `৳${state.ownerProfit.toFixed(2)}`;
-      document.getElementById('claimBtn').disabled = state.todayCount >= DAILY_LIMIT;
+      document.getElementById('progressFill').style.width = `${Math.min(100, (state.todayCount / CONFIG.dailyLimit) * 100)}%`;
+      document.getElementById('claimBtn').disabled = state.todayCount >= CONFIG.dailyLimit;
+
+      const histEl = document.getElementById('userWithdrawHistory');
+      if (!state.withdrawals.length) {
+        histEl.innerHTML = '<div class="muted">এখনো কোনো উইথড্র রিকোয়েস্ট নেই।</div>';
+      } else {
+        histEl.innerHTML = state.withdrawals.map(w => `
+          <div class="wd-item">
+            <div>
+              <strong>${w.method} • ৳${Number(w.amount).toFixed(2)}</strong>
+              <div class="muted">${w.phone}</div>
+            </div>
+            <span class="badge ${w.status}">${w.status}</span>
+          </div>
+        `).join('');
+      }
       renderAdmin();
     }
 
-    injectBanners();
+    mountBottomBanner();
     syncAdLinkUI();
     render();
+    if (state.openedAd) startCountdown();
   </script>
 </body>
 </html>
