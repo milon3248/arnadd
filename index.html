@@ -3,781 +3,373 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AdEarn Pro - Firebase Auth Edition</title>
+  <title>AdEarn Lite — দেখুন ও আয় করুন</title>
   <style>
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-    body { margin: 0; background: #0b1329; color: #f1f5f9; padding: 12px; padding-bottom: 60px; }
-    .app { max-width: 600px; margin: 0 auto; }
-
-    .card { background: #151f38; border: 1px solid #233358; border-radius: 16px; padding: 16px; margin-bottom: 14px; box-shadow: 0 4px 12px rgba(0,0,0,0.2); }
-    .notice-bar { background: #1e1b4b; border-left: 4px solid #6366f1; padding: 10px 14px; border-radius: 8px; margin-bottom: 14px; font-size: 13px; color: #c7d2fe; }
-
-    h1, h2, h3, h4 { margin: 0 0 8px; font-weight: 700; }
-    .muted { color: #94a3b8; font-size: 12px; }
-    .row { display: flex; gap: 10px; flex-wrap: wrap; }
-    .align-center { align-items: center; justify-content: space-between; }
-
-    button, .btn-purple {
-      background: #2563eb; color: #fff; border: none; border-radius: 10px;
-      padding: 10px 14px; font-weight: 600; cursor: pointer; font-size: 13px;
-      transition: opacity 0.2s; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-      text-decoration: none;
+    body { margin: 0; background: #090f1d; color: #f1f5f9; padding: 14px; padding-bottom: 70px; }
+    .wrap { max-width: 520px; margin: 0 auto; }
+    .card {
+      background: #111b33; border: 1px solid #22345e;
+      border-radius: 16px; padding: 16px; margin-bottom: 14px;
     }
+    h1, h2, h3, p { margin: 0 0 8px; }
+    .muted { color: #94a3b8; font-size: 13px; }
+    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 10px; }
+    .box {
+      background: #0b1326; border: 1px solid #1e2f54;
+      border-radius: 12px; padding: 12px; text-align: center;
+    }
+    .box strong { display: block; font-size: 18px; color: #38bdf8; margin-top: 4px; }
+    button, a.btn {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 100%; padding: 12px 14px; border-radius: 12px; border: 0;
+      font-weight: 700; font-size: 14px; cursor: pointer; text-decoration: none;
+    }
+    button.mini { width: auto; padding: 6px 10px; font-size: 12px; border-radius: 8px; }
+    .btn-blue { background: #2563eb; color: #fff; }
+    .btn-green { background: #10b981; color: #052e16; }
+    .btn-purple { background: #7c3aed; color: #fff; margin-bottom: 10px; }
+    .btn-dark { background: #1e293b; color: #cbd5e1; border: 1px solid #334155; }
+    .btn-red { background: #ef4444; color: #fff; }
     button:disabled { opacity: 0.5; cursor: not-allowed; }
-    button:active, .btn-purple:active { opacity: 0.8; }
-    button.secondary { background: #1e293b; border: 1px solid #334155; color: #94a3b8; }
-    button.active-role { background: #2563eb; color: #fff; border-color: #3b82f6; }
-    button.green { background: #10b981; }
-    button.red { background: #ef4444; }
-    button.purple, .btn-purple { background: #7c3aed; color: #fff; }
-
-    input, select, textarea {
-      width: 100%; padding: 10px; border-radius: 10px; border: 1px solid #334155;
-      background: #0f172a; color: #fff; margin-bottom: 10px; font-size: 13px;
+    .ad-box {
+      background: #0b1326; border: 1px dashed #334155;
+      border-radius: 12px; padding: 10px; text-align: center; min-height: 76px;
+      margin-bottom: 14px; overflow: hidden;
     }
-
-    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-    .stat { background: #0f172a; padding: 12px; border-radius: 12px; border: 1px solid #233358; text-align: center; }
-    .stat h3 { margin: 4px 0 0; color: #38bdf8; font-size: 18px; }
-
-    .ad-card { background: #0f172a; border: 1px solid #233358; border-radius: 12px; overflow: hidden; margin-bottom: 12px; }
-    .ad-card img { width: 100%; height: 120px; object-fit: cover; }
-    .ad-body { padding: 12px; }
-
-    .ad-slot-card {
-      background: #0f172a; border: 1px dashed #334155; border-radius: 12px;
-      padding: 10px; margin-bottom: 14px; text-align: center; min-height: 60px;
-      overflow: hidden;
+    .ad-label { font-size: 10px; color: #64748b; letter-spacing: 0.6px; margin-bottom: 6px; }
+    input, select {
+      width: 100%; padding: 11px; border-radius: 10px;
+      border: 1px solid #334155; background: #0b1326; color: #fff; margin-bottom: 10px;
     }
-    .ad-slot-label { font-size: 10px; color: #64748b; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; }
-    .ad-placeholder { font-size: 12px; color: #64748b; padding: 8px 0; }
-
-    .table-container { overflow-x: auto; margin-top: 10px; }
-    table { width: 100%; border-collapse: collapse; font-size: 12px; }
-    th, td { border-bottom: 1px solid #233358; padding: 8px 6px; text-align: left; }
-    th { color: #94a3b8; }
-
-    .badge { padding: 3px 7px; border-radius: 6px; font-size: 10px; font-weight: bold; display: inline-block; }
-    .badge.pending { background: #f59e0b; color: #1e1b4b; }
-    .badge.approved { background: #10b981; color: #064e3b; }
-    .badge.rejected { background: #ef4444; color: #fff; }
-    .badge.affiliate { background: #7c3aed; color: #fff; }
-    .badge.promo { background: #0284c7; color: #fff; }
-
-    .nav-bar { display: flex; gap: 4px; background: #151f38; border: 1px solid #233358; border-radius: 12px; padding: 4px; margin-bottom: 14px; }
-    .nav-bar button { flex: 1; padding: 8px 4px; font-size: 12px; }
-    .sync-status { font-size: 11px; color: #10b981; margin-top: 4px; }
-
-    .round-progress-track { width: 100%; height: 10px; background: #0f172a; border: 1px solid #233358; border-radius: 999px; overflow: hidden; margin: 8px 0; }
-    .round-progress-fill { height: 100%; background: #10b981; transition: width 0.25s ease; }
+    .msg { font-size: 13px; color: #34d399; min-height: 18px; margin-top: 8px; }
+    .top-bar { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; }
+    .wd-item {
+      background: #0b1326; border: 1px solid #1e2f54; border-radius: 12px;
+      padding: 10px 12px; margin-top: 8px; display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    }
+    .badge { font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 999px; }
+    .pending { background: #f59e0b; color: #1e1b4b; }
+    .paid { background: #10b981; color: #052e16; }
+    .rejected { background: #ef4444; color: #fff; }
+    .ad-link-row { display: flex; gap: 8px; margin-bottom: 10px; }
+    .ad-link-row a.btn { flex: 1; margin-bottom: 0; }
   </style>
 </head>
 <body>
-<div class="app">
-
-  <div class="card" style="margin-bottom: 10px;">
-    <div class="row align-center">
-      <div>
-        <h1 style="color: #38bdf8; font-size: 20px;">💎 AdEarn Pro</h1>
-        <div class="muted">Firebase Auth + Firestore Protected</div>
-        <div class="sync-status" id="sync-status">⏳ ডাটাবেজ কানেক্ট হচ্ছে...</div>
+  <div class="wrap">
+    <div class="card">
+      <div class="top-bar">
+        <h1 style="color:#38bdf8; margin:0;">💎 AdEarn Lite</h1>
+        <button class="btn-dark mini" onclick="toggleAdminView()">👑 Admin</button>
       </div>
-      <div class="row" style="gap:6px;">
-        <button id="btn-logout" class="secondary" style="display:none; padding: 6px 10px; font-size: 12px;" onclick="window.adminLogout()">লগআউট</button>
-        <button class="red" style="padding: 6px 10px; font-size: 12px;" onclick="window.resetDemo()">রিসেট</button>
+      <p class="muted">অ্যাড দেখুন, পয়েন্ট জমান, আর সহজে ক্যাশ আউট করুন।</p>
+      <div class="stats">
+        <div class="box"><span class="muted">ব্যালেন্স</span><strong id="balance">৳0.00</strong></div>
+        <div class="box"><span class="muted">আজকের অ্যাড</span><strong id="todayCount">0/20</strong></div>
+        <div class="box"><span class="muted">আপনার প্রফিট</span><strong id="ownerProfit" style="color:#34d399;">৳0.00</strong></div>
       </div>
     </div>
 
-    <div class="nav-bar" style="margin-top: 12px; margin-bottom: 0;">
-      <button onclick="window.switchRole('admin')" id="btn-admin" class="secondary">👑 Admin</button>
-      <button onclick="window.switchRole('agent')" id="btn-agent" class="secondary">🤝 Agent</button>
-      <button onclick="window.switchRole('user')" id="btn-user" class="secondary">👤 User</button>
+    <!-- 1. Top Banner Slot -->
+    <div class="ad-box" id="ad-top">
+      <div class="ad-label">SPONSORED • TOP BANNER</div>
+      <div id="banner-top-mount"></div>
     </div>
-  </div>
 
-  <div class="notice-bar" id="app-notice"></div>
-
-  <div class="ad-slot-card" id="ad-slot-top">
-    <div class="ad-slot-label">Sponsored</div>
-    <div id="ad-network-top">
-      <script>
-        atOptions = {
-          'key' : '119ae07873182013af9b8926fde1ff80',
-          'format' : 'iframe',
-          'height' : 50,
-          'width' : 320,
-          'params' : {}
-        };
-      </script>
-      <script data-cfasync="false" src="https://bicea.org/22/119ae07873182013af9b8926fde1ff80/invoke.js"></script>
-    </div>
-  </div>
-
-  <div id="panel">
-    <div class="card" style="text-align:center; padding: 30px;">
-      ⏳ অনলাইন ডাটাবেজ থেকে তথ্য লোড হচ্ছে...
-    </div>
-  </div>
-
-  <div class="ad-slot-card" id="ad-slot-bottom">
-    <div class="ad-slot-label">Sponsored</div>
-    <div id="ad-network-bottom">
-      <div class="ad-placeholder">Ad Slot (নিচের ব্যানার কোড বসার জায়গা)</div>
-    </div>
-  </div>
-</div>
-
-<script type="module">
-  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-  import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-  import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-
-  const firebaseConfig = {
-    apiKey: "AIzaSyCkAPK5IL3rXQBccGfaL4x2xJrkdbF1AQc",
-    authDomain: "add-arn-pro.firebaseapp.com",
-    projectId: "add-arn-pro",
-    storageBucket: "add-arn-pro.firebasestorage.app",
-    messagingSenderId: "784932096649",
-    appId: "1:784932096649:web:eef9b6c509d0b94f299458",
-    measurementId: "G-NGZC6HQXJV"
-  };
-
-  const ADMIN_UID = "xLODY9pYfMNmm1UGKO6BaukcWnE2";
-  const DAILY_ROUND_SIZE = 20;
-  const DAILY_ROUND_BONUS = 50.00;
-
-  const app = initializeApp(firebaseConfig);
-  const fdb = getFirestore(app);
-  const auth = getAuth(app);
-  const stateRef = doc(fdb, "appData", "mainState");
-
-  const DEFAULT_DB = {
-    notice: '📢 অফার সম্পন্ন করে প্রুফ জমা দিন। অ্যাডমিন যাচাই করলে ব্যালেন্সে টাকা যোগ হবে!',
-    agentCommissionRate: 0.10,
-    dailyRoundBonus: DAILY_ROUND_BONUS,
-    users: [
-      { id: 'u1', name: 'মোঃ রহিম', phone: '01711111111', agentId: 'a1', balance: 25.00, dailyRoundDate: '', dailyCompletedIds: [], dailyPendingApproval: false, dailyClaimed: false, lastApprovedRoundDate: '' },
-      { id: 'u2', name: 'করিম আহমেদ', phone: '01822222222', agentId: 'a1', balance: 10.00, dailyRoundDate: '', dailyCompletedIds: [], dailyPendingApproval: false, dailyClaimed: false, lastApprovedRoundDate: '' }
-    ],
-    agents: [
-      { id: 'a1', name: 'সাকিব (এজেন্ট)', code: 'AGENT100', balance: 15.00, phone: '01933333333' }
-    ],
-    campaigns: [
-      {
-        id: 'c1',
-        type: 'affiliate',
-        title: 'অ্যাফিলিয়েট সাইনআপ অফার (যাচাইসাপেক্ষে ৳১০)',
-        url: 'https://www.google.com',
-        image: 'https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?w=600&auto=format&fit=crop',
-        reward: 10.00,
-        instruction: 'লিংকে গিয়ে অ্যাকাউন্ট খুলুন এবং আপনার ইউজারনেম বা ইমেইল প্রুফ হিসেবে দিন।',
-        active: true
-      }
-    ],
-    submissions: [],
-    withdrawals: []
-  };
-
-  let db = structuredClone(DEFAULT_DB);
-  let currentRole = localStorage.getItem('adearn_role') || 'user';
-  let currentUserId = 'u1';
-  let currentAuthUser = null;
-
-  function normalizeOfferUrl(rawUrl) {
-    const url = String(rawUrl || '').trim();
-    if (!url) return 'https://www.google.com';
-    if (/^(javascript|data|vbscript):/i.test(url)) return 'https://www.google.com';
-    return /^https?:\/\//i.test(url) ? url : 'https://' + url;
-  }
-
-  function escapeAttr(str) {
-    return String(str || '')
-      .replace(/&/g, '&amp;')
-      .replace(/"/g, '&quot;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;');
-  }
-
-  function getTodayKey() {
-    const now = new Date();
-    const y = now.getFullYear();
-    const m = String(now.getMonth() + 1).padStart(2, '0');
-    const d = String(now.getDate()).padStart(2, '0');
-    return `${y}-${m}-${d}`;
-  }
-
-  function ensureDailyRound(user) {
-    if (!user) return user;
-    const today = getTodayKey();
-    if (user.dailyRoundDate !== today) {
-      user.dailyRoundDate = today;
-      user.dailyCompletedIds = [];
-      user.dailyPendingApproval = false;
-      user.dailyClaimed = false;
-    }
-    if (!Array.isArray(user.dailyCompletedIds)) user.dailyCompletedIds = [];
-    return user;
-  }
-
-  function getDailyRoundStatus(user, campaigns = []) {
-    ensureDailyRound(user);
-    const pool = (campaigns || []).slice(0, DAILY_ROUND_SIZE);
-    const validIds = new Set(pool.map(c => c.id));
-    const doneIds = Array.from(new Set(user.dailyCompletedIds || [])).filter(id => validIds.has(id));
-    const target = pool.length;
-    const done = Math.min(doneIds.length, DAILY_ROUND_SIZE);
-
-    return {
-      date: user.dailyRoundDate,
-      done,
-      target,
-      poolCount: pool.length,
-      hasEnoughPool: pool.length >= DAILY_ROUND_SIZE,
-      isComplete: pool.length >= DAILY_ROUND_SIZE && done >= DAILY_ROUND_SIZE,
-      pending: Boolean(user.dailyPendingApproval),
-      claimed: Boolean(user.dailyClaimed)
-    };
-  }
-
-  function isAdmin() {
-    if (!currentAuthUser) return false;
-    return currentAuthUser.uid === ADMIN_UID;
-  }
-
-  onAuthStateChanged(auth, (user) => {
-    currentAuthUser = user;
-    const logoutBtn = document.getElementById('btn-logout');
-    logoutBtn.style.display = user ? 'inline-flex' : 'none';
-    render();
-  });
-
-  onSnapshot(stateRef, async (docSnap) => {
-    const statusEl = document.getElementById('sync-status');
-    if (docSnap.exists()) {
-      db = docSnap.data();
-      (db.users || []).forEach(ensureDailyRound);
-      statusEl.innerHTML = '🟢 অনলাইন (Firebase সিঙ্কড)';
-      statusEl.style.color = '#10b981';
-      render();
-    } else {
-      await setDoc(stateRef, DEFAULT_DB);
-      statusEl.innerHTML = '🟢 ডাটাবেজ তৈরি সম্পন্ন';
-      db = structuredClone(DEFAULT_DB);
-      render();
-    }
-  }, (error) => {
-    const statusEl = document.getElementById('sync-status');
-    statusEl.innerHTML = '🔴 এরর: Firestore Rules বা পারমিশন চেক করুন';
-    statusEl.style.color = '#ef4444';
-    console.error("Firestore error:", error);
-  });
-
-  async function saveToCloud() {
-    if (currentRole === 'admin' && !isAdmin()) {
-      return alert('শুধুমাত্র অনুমোদিত অ্যাডমিন ডাটা পরিবর্তন করতে পারেন!');
-    }
-    const statusEl = document.getElementById('sync-status');
-    statusEl.innerHTML = '⏳ সেভ হচ্ছে...';
-    try {
-      await setDoc(stateRef, db);
-      statusEl.innerHTML = '🟢 অনলাইন (সেভ সম্পন্ন)';
-    } catch (e) {
-      alert('সেভ করতে সমস্যা হয়েছে! Firestore Rules চেক করুন।');
-      statusEl.innerHTML = '🔴 সেভ ব্যর্থ';
-    }
-  }
-
-  window.saveState = saveToCloud;
-
-  window.copyOfferUrl = async function(url) {
-    try {
-      await navigator.clipboard.writeText(url);
-      alert('লিংক কপি হয়েছে: ' + url);
-    } catch {
-      prompt('এই লিংকটি কপি করুন:', url);
-    }
-  };
-
-  window.adminLogin = async function() {
-    const email = document.getElementById('adminEmail').value.trim();
-    const pass = document.getElementById('adminPass').value;
-    if (!email || !pass) return alert('ইমেইল ও পাসওয়ার্ড দিন।');
-    try {
-      await signInWithEmailAndPassword(auth, email, pass);
-    } catch (e) {
-      alert('লগইন ব্যর্থ: ' + e.message);
-    }
-  };
-
-  window.adminLogout = async function() {
-    await signOut(auth);
-  };
-
-  window.resetDemo = async function() {
-    if (!isAdmin()) return alert('রিসেট করার জন্য অ্যাডমিন লগইন প্রয়োজন।');
-    if (confirm('সব ডাটা মুছে একদম নতুনভাবে রিসেট করতে চান?')) {
-      db = structuredClone(DEFAULT_DB);
-      await saveToCloud();
-    }
-  };
-
-  window.switchRole = function(role) {
-    currentRole = role;
-    localStorage.setItem('adearn_role', role);
-    render();
-  };
-
-  function render() {
-    ['admin', 'agent', 'user'].forEach(r => {
-      const el = document.getElementById('btn-' + r);
-      if (el) el.className = currentRole === r ? 'active-role' : 'secondary';
-    });
-    document.getElementById('app-notice').innerHTML = `<strong>নোটিশ:</strong> ${db.notice}`;
-
-    if (currentRole === 'admin') renderAdmin();
-    else if (currentRole === 'agent') renderAgent();
-    else renderUser();
-  }
-
-  function renderAdminLogin() {
-    document.getElementById('panel').innerHTML = `
+    <!-- User View -->
+    <div id="userView">
       <div class="card">
-        <h3 style="color:#38bdf8;">🔐 Admin লগইন</h3>
-        <p class="muted" style="margin-bottom:12px;">Firebase Authentication-এ তৈরি করা Admin ইমেইল ও পাসওয়ার্ড দিয়ে লগইন করুন।</p>
-        <input id="adminEmail" type="email" placeholder="Admin Email" />
-        <input id="adminPass" type="password" placeholder="Password" />
-        <button class="green" style="width:100%;" onclick="window.adminLogin()">লগইন করুন</button>
+        <h3>🎬 অ্যাড দেখে আয় করুন</h3>
+        <p class="muted" id="adSlotInfo">নিচের লিংকে গিয়ে ১০ সেকেন্ড অপেক্ষা করলে প্রতি অ্যাডে ৳২.০০ যোগ হবে (আপনার শেয়ার ৳১.০০)।</p>
+        <div class="ad-link-row">
+          <a class="btn btn-purple" id="directAdLink" href="https://bicea.org/22/119ae07873182013af9b8926fde1ff80/invoke.js" target="_blank" rel="noopener noreferrer">
+            অ্যাড লিংক খুলুন
+          </a>
+          <button type="button" class="btn-dark mini" onclick="nextAdLink()">পরের লিংক</button>
+        </div>
+        <button class="btn-green" id="claimBtn" onclick="claimAd()">অ্যাড দেখা শেষ — রিওয়ার্ড নিন</button>
+        <div class="msg" id="statusMsg"></div>
       </div>
-    `;
-  }
 
-  function renderAdmin() {
-    if (!isAdmin()) {
-      if (currentAuthUser) {
-        document.getElementById('panel').innerHTML = `
-          <div class="card">
-            <h3 style="color:#ef4444;">⛔ অ্যাক্সেস অনুমোদিত নয়</h3>
-            <p class="muted">এই অ্যাকাউন্টটি Admin UID-এর সাথে মিলছে না।</p>
-            <button class="secondary" onclick="window.adminLogout()">লগআউট করুন</button>
+      <!-- 2. Mid Banner Slot -->
+      <div class="ad-box" id="ad-mid">
+        <div class="ad-label">SPONSORED • MID BANNER</div>
+        <div id="banner-mid-mount"></div>
+      </div>
+
+      <div class="card">
+        <h3>💸 ক্যাশ আউট</h3>
+        <select id="method">
+          <option value="bKash">bKash</option>
+          <option value="Nagad">Nagad</option>
+        </select>
+        <input id="phone" type="tel" placeholder="মোবাইল নম্বর (যেমন: 017xxxxxxxx)" />
+        <input id="amount" type="number" placeholder="পরিমাণ (সর্বনিম্ন ৳২০)" />
+        <button class="btn-blue" onclick="withdraw()">উইথড্র রিকোয়েস্ট দিন</button>
+        <div class="msg" id="wdMsg"></div>
+      </div>
+    </div>
+
+    <!-- Admin View -->
+    <div id="adminView" style="display:none;">
+      <div class="card" id="adminLoginBox">
+        <h3>🔐 Admin PIN লগইন</h3>
+        <input id="adminPinInput" type="password" placeholder="Admin PIN লিখুন (ডিফল্ট: 1234)" />
+        <button class="btn-green" onclick="loginAdmin()">লগইন</button>
+        <div class="msg" id="adminLoginMsg"></div>
+      </div>
+
+      <div id="adminPanel" style="display:none;">
+        <div class="card">
+          <div class="top-bar">
+            <h3 style="margin:0;">📋 উইথড্র রিকোয়েস্টসমূহ</h3>
+            <button class="btn-dark mini" onclick="logoutAdmin()">লগআউট</button>
           </div>
+          <div id="withdrawList" class="muted">কোনো রিকোয়েস্ট নেই।</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. Bottom Banner Slot -->
+    <div class="ad-box" id="ad-bottom">
+      <div class="ad-label">SPONSORED • BOTTOM BANNER</div>
+      <div id="banner-bottom-mount"></div>
+    </div>
+  </div>
+
+  <script>
+    // এখানে আপনার সব Ad Network / Direct Link যোগ করুন
+    const AD_CONFIG = {
+      directLinks: [
+        { name: 'Adsterra Direct #1', url: 'https://www.google.com' },
+        { name: 'Propeller / Backup #2', url: 'https://example.com' }
+      ],
+      banners: [
+        {
+          mountId: 'banner-top-mount',
+          key: '119ae07873182013af9b8926fde1ff80',
+          width: 320,
+          height: 50,
+          scriptSrc: 'https://bicea.org/22/119ae07873182013af9b8926fde1ff80/invoke.js'
+        }
+      ]
+    };
+
+    const ADMIN_PIN = '1234';
+    const DAILY_LIMIT = 20;
+    const USER_REWARD = 2.00;
+    const OWNER_CUT = 1.00;
+    const COOLDOWN_SEC = 10;
+
+    const todayKey = new Date().toISOString().slice(0, 10);
+    let isAdminLoggedIn = false;
+    let activeLinkIdx = 0;
+
+    let state = JSON.parse(localStorage.getItem('adearn_lite_v3') || 'null') || {
+      date: todayKey,
+      balance: 0,
+      ownerProfit: 0,
+      todayCount: 0,
+      lastClickAt: 0,
+      openedAd: false,
+      withdrawals: []
+    };
+
+    if (state.date !== todayKey) {
+      state.date = todayKey;
+      state.todayCount = 0;
+      state.openedAd = false;
+    }
+    if (!Array.isArray(state.withdrawals)) state.withdrawals = [];
+
+    function injectBanners() {
+      AD_CONFIG.banners.forEach((b) => {
+        const mount = document.getElementById(b.mountId);
+        if (!mount) return;
+        const iframe = document.createElement('iframe');
+        iframe.style.width = b.width + 'px';
+        iframe.style.height = b.height + 'px';
+        iframe.style.border = '0';
+        iframe.style.maxWidth = '100%';
+        iframe.loading = 'lazy';
+        iframe.srcdoc = `
+          <!doctype html><html><body style="margin:0;padding:0;background:transparent;display:flex;justify-content:center;">
+            <script>
+              atOptions = { 'key': '${b.key}', 'format': 'iframe', 'height': ${b.height}, 'width': ${b.width}, 'params': {} };
+            <\/script>
+            <script src="${b.scriptSrc}"><\/script>
+          </body></html>
         `;
+        mount.innerHTML = '';
+        mount.appendChild(iframe);
+      });
+
+      const mid = document.getElementById('banner-mid-mount');
+      const bot = document.getElementById('banner-bottom-mount');
+      if (mid && !mid.children.length) mid.innerHTML = '<div class="muted">Mid Ad Slot Ready</div>';
+      if (bot && !bot.children.length) bot.innerHTML = '<div class="muted">Bottom Ad Slot Ready</div>';
+    }
+
+    function syncAdLinkUI() {
+      const current = AD_CONFIG.directLinks[activeLinkIdx] || AD_CONFIG.directLinks[0];
+      const linkEl = document.getElementById('directAdLink');
+      linkEl.href = current.url;
+      linkEl.textContent = `অ্যাড লিংক খুলুন (${activeLinkIdx + 1}/${AD_CONFIG.directLinks.length})`;
+      document.getElementById('adSlotInfo').textContent =
+        `সক্রিয় স্লট: ${current.name} • ১০ সেকেন্ড পর রিওয়ার্ড নিন (৳${USER_REWARD.toFixed(2)}).`;
+    }
+
+    function nextAdLink() {
+      activeLinkIdx = (activeLinkIdx + 1) % AD_CONFIG.directLinks.length;
+      syncAdLinkUI();
+      setMsg('পরের অ্যাড লিংক লোড হয়েছে।');
+    }
+
+    document.getElementById('directAdLink').addEventListener('click', () => {
+      state.lastClickAt = Date.now();
+      state.openedAd = true;
+      activeLinkIdx = (activeLinkIdx + 1) % AD_CONFIG.directLinks.length;
+      save();
+      syncAdLinkUI();
+      setMsg('টাইমার শুরু হয়েছে—১০ সেকেন্ড পর রিওয়ার্ড নিন।');
+    });
+
+    function save() {
+      localStorage.setItem('adearn_lite_v3', JSON.stringify(state));
+      render();
+    }
+
+    function setMsg(text, isErr = false) {
+      const el = document.getElementById('statusMsg');
+      el.style.color = isErr ? '#f87171' : '#34d399';
+      el.textContent = text;
+    }
+
+    function claimAd() {
+      if (state.todayCount >= DAILY_LIMIT) {
+        return setMsg('আজকের ২০টি অ্যাড শেষ! আগামীকাল আবার আসুন।', true);
+      }
+      if (!state.openedAd || !state.lastClickAt) {
+        return setMsg('আগে "অ্যাড লিংক খুলুন" বাটনে চাপুন।', true);
+      }
+      const elapsed = (Date.now() - state.lastClickAt) / 1000;
+      if (elapsed < COOLDOWN_SEC) {
+        return setMsg(`আরও ${Math.ceil(COOLDOWN_SEC - elapsed)} সেকেন্ড অপেক্ষা করুন।`, true);
+      }
+
+      state.balance += USER_REWARD;
+      state.ownerProfit += OWNER_CUT;
+      state.todayCount += 1;
+      state.openedAd = false;
+      save();
+      setMsg(`অভিনন্দন! ৳${USER_REWARD.toFixed(2)} যোগ হয়েছে।`);
+    }
+
+    function withdraw() {
+      const method = document.getElementById('method').value;
+      const phone = document.getElementById('phone').value.trim();
+      const amount = Number(document.getElementById('amount').value);
+      const wdMsg = document.getElementById('wdMsg');
+
+      if (!phone || amount < 20) {
+        wdMsg.style.color = '#f87171';
+        wdMsg.textContent = 'সঠিক নম্বর ও সর্বনিম্ন ৳২০ দিন।';
         return;
       }
-      return renderAdminLogin();
-    }
-
-    const pendingProofs = (db.submissions || []).filter(s => s.status === 'pending').length;
-    const pendingWithdraws = (db.withdrawals || []).filter(w => w.status === 'pending').length;
-    const roundBonus = Number(db.dailyRoundBonus ?? DAILY_ROUND_BONUS);
-    const pendingRounds = (db.users || []).filter(u => {
-      const st = getDailyRoundStatus(u, db.campaigns || []);
-      return st.pending && !st.claimed;
-    });
-    const currentPool = Math.min((db.campaigns || []).length, DAILY_ROUND_SIZE);
-    const neededForPool = Math.max(0, DAILY_ROUND_SIZE - (db.campaigns || []).length);
-
-    document.getElementById('panel').innerHTML = `
-      <div class="card">
-        <h3 style="color: #38bdf8;">👑 অ্যাডমিন ড্যাশবোর্ড</h3>
-        <div class="muted" style="margin-bottom:8px;">লগইন: ${currentAuthUser.email}</div>
-        <div class="grid-3">
-          <div class="stat"><div class="muted">মোট অফার</div><h3>${(db.campaigns || []).length}</h3></div>
-          <div class="stat"><div class="muted">Pending প্রুফ</div><h3 style="color:#f59e0b;">${pendingProofs}</h3></div>
-          <div class="stat"><div class="muted">Pending ক্যাশআউট</div><h3 style="color:#ef4444;">${pendingWithdraws}</h3></div>
-        </div>
-        ${neededForPool > 0 ? `
-          <button class="purple" style="width:100%;margin-top:10px;" onclick="window.fillDemoCampaigns(${neededForPool})">
-            ⚡ টেস্টের জন্য আরও ${neededForPool}টি অফার যোগ করুন
-          </button>
-        ` : ''}
-      </div>
-
-      <div class="card" style="border: 1px solid #10b981;">
-        <h3 style="color: #10b981;">🎯 ডেইলি ২০-টাস্ক রাউন্ড অনুমোদন (${pendingRounds.length} Pending)</h3>
-        <div class="muted" style="margin-bottom:8px;">রাউন্ড বোনাস: ৳${roundBonus.toFixed(2)} • পুল: ${currentPool}/${DAILY_ROUND_SIZE}</div>
-        ${pendingRounds.length ? pendingRounds.map(u => {
-          const st = getDailyRoundStatus(u, db.campaigns || []);
-          return `
-            <div class="row align-center" style="border-bottom:1px solid #233358; padding:8px 0;">
-              <div>
-                <strong>${u.name}</strong> <span class="muted">(${u.phone})</span>
-                <div class="muted">তারিখ: ${st.date} • ${st.done}/${DAILY_ROUND_SIZE} সম্পন্ন</div>
-              </div>
-              <button class="green" style="padding:6px 10px;font-size:11px;" onclick="window.approveDailyRound('${u.id}')">Approve (৳${roundBonus})</button>
-            </div>
-          `;
-        }).join('') : '<div class="muted">আজ কোনো পেন্ডিং ২০-টাস্ক রাউন্ড নেই।</div>'}
-      </div>
-
-      <div class="card" style="border: 1px solid #f59e0b;">
-        <h3 style="color: #f59e0b;">✅ প্রুফ অ্যাপ্রুভাল কিউ (${pendingProofs} Pending)</h3>
-        <div class="table-container">
-          <table>
-            <tr><th>ইউজার / অফার</th><th>প্রুফ</th><th>টাকা</th><th>অ্যাকশন</th></tr>
-            ${(db.submissions || []).map(s => `
-              <tr>
-                <td><strong>${s.userName}</strong><br><span class="muted">${s.campaignTitle}</span></td>
-                <td style="word-break:break-word;">${s.proofText}</td>
-                <td>৳${Number(s.reward).toFixed(2)}</td>
-                <td>
-                  ${s.status === 'pending' ? `
-                    <button class="green" style="padding:4px 8px;font-size:11px;" onclick="window.decideProof('${s.id}','approved')">Approve</button>
-                    <button class="red" style="padding:4px 8px;font-size:11px;margin-top:4px;" onclick="window.decideProof('${s.id}','rejected')">Reject</button>
-                  ` : `<span class="badge ${s.status}">${s.status}</span>`}
-                </td>
-              </tr>
-            `).join('') || '<tr><td colspan="4" class="muted" style="text-align:center;">কোনো প্রুফ জমা পড়েনি</td></tr>'}
-          </table>
-        </div>
-      </div>
-
-      <div class="card">
-        <h3>➕ নতুন Affiliate / Promo অফার যোগ করুন</h3>
-        <div class="grid-2">
-          <select id="campType">
-            <option value="affiliate">Affiliate Offer</option>
-            <option value="promo">Local / Social Promo</option>
-          </select>
-          <input id="campReward" type="number" step="0.5" placeholder="রিওয়ার্ড (৳)" />
-        </div>
-        <input id="campTitle" placeholder="অফারের নাম (যেমন: দারাজ অ্যাপ ইনস্টল)" />
-        <input id="campUrl" placeholder="Affiliate বা Promo লিংক (https://...)" />
-        <input id="campImage" placeholder="ব্যানার ছবির লিংক (ঐচ্ছিক)" />
-        <textarea id="campInst" rows="2" placeholder="কাজের নিয়ম (যেমন: স্ক্রিনশট/ইমেইল দিন)"></textarea>
-        <button class="green" style="width:100%;" onclick="window.addCampaign()">অফার লাইভ করুন</button>
-      </div>
-
-      <div class="card">
-        <h3>💸 উইথড্রাল রিকোয়েস্ট (${pendingWithdraws} Pending)</h3>
-        <div class="table-container">
-          <table>
-            <tr><th>নাম</th><th>পরিমাণ</th><th>মেথড</th><th>অ্যাকশন</th></tr>
-            ${(db.withdrawals || []).map(w => `
-              <tr>
-                <td><strong>${w.name}</strong></td>
-                <td>৳${w.amount}</td>
-                <td class="muted">${w.method}</td>
-                <td>
-                  ${w.status === 'pending' ? `
-                    <button class="green" style="padding:4px 8px;font-size:11px;" onclick="window.decideWithdraw('${w.id}','approved')">Paid</button>
-                    <button class="red" style="padding:4px 8px;font-size:11px;margin-top:4px;" onclick="window.decideWithdraw('${w.id}','rejected')">Reject</button>
-                  ` : `<span class="badge ${w.status}">${w.status}</span>`}
-                </td>
-              </tr>
-            `).join('') || '<tr><td colspan="4" class="muted" style="text-align:center;">কোনো রিকোয়েস্ট নেই</td></tr>'}
-          </table>
-        </div>
-      </div>
-
-      <div class="card">
-        <h3>📋 চলমান অফার তালিকা</h3>
-        ${(db.campaigns || []).map(c => `
-          <div class="row align-center" style="border-bottom:1px solid #233358; padding:8px 0;">
-            <div style="flex:1;">
-              <span class="badge ${c.type}">${c.type.toUpperCase()}</span>
-              <strong style="margin-left:4px;">${c.title}</strong>
-              <div class="muted">৳${Number(c.reward).toFixed(2)} • ${c.url}</div>
-            </div>
-            <button class="red" style="padding:4px 8px;font-size:11px;" onclick="window.deleteCampaign('${c.id}')">মুছুন</button>
-          </div>
-        `).join('')}
-      </div>
-    `;
-  }
-
-  window.fillDemoCampaigns = async function(count) {
-    if (!isAdmin()) return alert('শুধুমাত্র অ্যাডমিন অফার যোগ করতে পারেন।');
-    if (!db.campaigns) db.campaigns = [];
-    const start = db.campaigns.length + 1;
-    for (let i = 0; i < count; i++) {
-      const n = start + i;
-      db.campaigns.push({
-        id: 'c_demo_' + Date.now() + '_' + n,
-        type: n % 2 === 0 ? 'promo' : 'affiliate',
-        title: `টেস্ট অফার #${n}`,
-        url: 'https://www.google.com',
-        image: 'https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?w=600&auto=format&fit=crop',
-        reward: 5.00,
-        instruction: 'লিংকে গিয়ে প্রুফ হিসেবে ok লিখুন।',
-        active: true
-      });
-    }
-    await saveToCloud();
-    alert(`${count}টি টেস্ট অফার যোগ হয়েছে!`);
-  };
-
-  window.approveDailyRound = async function(userId) {
-    if (!isAdmin()) return alert('শুধুমাত্র অ্যাডমিন অনুমোদন করতে পারেন।');
-    const user = (db.users || []).find(u => u.id === userId);
-    if (!user) return;
-    const st = getDailyRoundStatus(user, db.campaigns || []);
-    if (!st.isComplete) return alert('এখনো ২০টি ক্যাম্পেইন পূর্ণ হয়নি।');
-    if (st.claimed) return alert('আজকের রাউন্ড বোনাস ইতিমধ্যে দেওয়া হয়েছে।');
-
-    const bonus = Number(db.dailyRoundBonus ?? DAILY_ROUND_BONUS);
-    user.balance = Number(user.balance || 0) + bonus;
-    user.dailyClaimed = true;
-    user.dailyPendingApproval = false;
-    user.lastApprovedRoundDate = st.date;
-
-    const agent = (db.agents || []).find(a => a.id === user.agentId);
-    if (agent) agent.balance = Number(agent.balance || 0) + (bonus * Number(db.agentCommissionRate || 0));
-
-    await saveToCloud();
-    alert(`${user.name}-এর ডেইলি ২০-টাস্ক বোনাস (৳${bonus.toFixed(2)}) অনুমোদিত হয়েছে!`);
-  };
-
-  window.addCampaign = async function() {
-    const type = document.getElementById('campType').value;
-    const reward = Number(document.getElementById('campReward').value);
-    const title = document.getElementById('campTitle').value.trim();
-    const url = document.getElementById('campUrl').value.trim();
-    const image = document.getElementById('campImage').value.trim() || 'https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?w=600&auto=format&fit=crop';
-    const instruction = document.getElementById('campInst').value.trim() || 'কাজ শেষ করে প্রুফ জমা দিন।';
-
-    if (!title || !url || !reward) return alert('অফারের নাম, লিংক এবং রিওয়ার্ড অবশ্যই দিতে হবে!');
-    if (!db.campaigns) db.campaigns = [];
-    db.campaigns.unshift({ id: 'c_' + Date.now(), type, title, url: normalizeOfferUrl(url), image, reward, instruction, active: true });
-    await saveToCloud();
-    alert('নতুন অফার অনলাইনে লাইভ হয়েছে!');
-  };
-
-  window.deleteCampaign = async function(id) {
-    if (!confirm('এই অফারটি মুছে ফেলবেন?')) return;
-    db.campaigns = db.campaigns.filter(c => c.id !== id);
-    await saveToCloud();
-  };
-
-  window.decideProof = async function(subId, status) {
-    const sub = db.submissions.find(s => s.id === subId);
-    if (!sub || sub.status !== 'pending') return;
-    sub.status = status;
-    if (status === 'approved') {
-      const user = db.users.find(u => u.id === sub.userId);
-      if (user) {
-        user.balance = Number(user.balance || 0) + Number(sub.reward);
-        ensureDailyRound(user);
-        const poolIds = new Set((db.campaigns || []).slice(0, DAILY_ROUND_SIZE).map(c => c.id));
-        if (poolIds.has(sub.campaignId)) {
-          user.dailyCompletedIds = Array.from(new Set([...(user.dailyCompletedIds || []), sub.campaignId]));
-          const st = getDailyRoundStatus(user, db.campaigns || []);
-          if (st.isComplete && !user.dailyClaimed) {
-            user.dailyPendingApproval = true;
-          }
-        }
-        const agent = db.agents.find(a => a.id === user.agentId);
-        if (agent) agent.balance = Number(agent.balance || 0) + Number(sub.reward) * db.agentCommissionRate;
+      if (amount > state.balance) {
+        wdMsg.style.color = '#f87171';
+        wdMsg.textContent = 'পর্যাপ্ত ব্যালেন্স নেই।';
+        return;
       }
-    }
-    await saveToCloud();
-  };
 
-  window.decideWithdraw = async function(id, status) {
-    const w = db.withdrawals.find(x => x.id === id);
-    if (!w || w.status !== 'pending') return;
-    w.status = status;
-    if (status === 'rejected') {
-      const u = db.users.find(x => x.id === w.userId);
-      if (u) u.balance = Number(u.balance || 0) + Number(w.amount);
-    }
-    await saveToCloud();
-  };
-
-  function renderAgent() {
-    const agent = db.agents[0];
-    const myUsers = db.users.filter(u => u.agentId === agent.id);
-    document.getElementById('panel').innerHTML = `
-      <div class="card">
-        <h3 style="color: #38bdf8;">🤝 এজেন্ট: ${agent.name}</h3>
-        <div class="grid-3">
-          <div class="stat"><div class="muted">রেফার কোড</div><h3 style="color:#f59e0b;">${agent.code}</h3></div>
-          <div class="stat"><div class="muted">কমিশন আয়</div><h3>৳${Number(agent.balance).toFixed(2)}</h3></div>
-          <div class="stat"><div class="muted">গ্রাহক</div><h3>${myUsers.length}</h3></div>
-        </div>
-      </div>
-      <div class="card">
-        <h3>👥 আপনার গ্রাহক তালিকা</h3>
-        <div class="table-container">
-          <table>
-            <tr><th>নাম</th><th>মোবাইল</th><th>ব্যালেন্স</th></tr>
-            ${myUsers.map(u => `<tr><td>${u.name}</td><td>${u.phone}</td><td style="color:#10b981;">৳${Number(u.balance).toFixed(2)}</td></tr>`).join('')}
-          </table>
-        </div>
-      </div>
-    `;
-  }
-
-  function renderUser() {
-    const user = db.users.find(u => u.id === currentUserId) || db.users[0];
-    const mySubs = (db.submissions || []).filter(s => s.userId === user.id);
-    const round = getDailyRoundStatus(user, db.campaigns || []);
-    const pct = Math.min(100, Math.round((round.done / DAILY_ROUND_SIZE) * 100));
-    const roundBonus = Number(db.dailyRoundBonus ?? DAILY_ROUND_BONUS);
-
-    let roundBtnText = '২০টি শেষ করুন';
-    let roundBtnDisabled = true;
-    let roundNote = `আজকের পুল: ${round.poolCount}/${DAILY_ROUND_SIZE} ক্যাম্পেইন। ২০টি অনুমোদিত হলে বোনাস রিকোয়েস্ট চালু হবে।`;
-
-    if (round.claimed) {
-      roundBtnText = 'আজকের বোনাস নেওয়া হয়েছে';
-      roundNote = 'আগামীকাল নতুন ২০-টাস্ক রাউন্ড শুরু হবে।';
-    } else if (round.pending) {
-      roundBtnText = 'Admin রিভিউতে আছে';
-      roundNote = 'অ্যাডমিন অনুমোদনের অপেক্ষায়...';
-    } else if (round.isComplete) {
-      roundBtnText = `Admin Approval-এ পাঠান (৳${roundBonus})`;
-      roundBtnDisabled = false;
-      roundNote = '২০/২০ পূর্ণ! অনুমোদনের জন্য পাঠাতে পারেন।';
+      state.balance -= amount;
+      state.withdrawals.unshift({
+        id: 'w_' + Date.now(),
+        method,
+        phone,
+        amount,
+        status: 'pending'
+      });
+      save();
+      wdMsg.style.color = '#34d399';
+      wdMsg.textContent = `${method} (${phone}) এ ৳${amount} রিকোয়েস্ট জমা হয়েছে।`;
     }
 
-    document.getElementById('panel').innerHTML = `
-      <div class="card">
-        <div class="row align-center">
+    function toggleAdminView() {
+      const adminView = document.getElementById('adminView');
+      const userView = document.getElementById('userView');
+      const openAdmin = adminView.style.display === 'none';
+      adminView.style.display = openAdmin ? 'block' : 'none';
+      userView.style.display = openAdmin ? 'none' : 'block';
+      renderAdmin();
+    }
+
+    function loginAdmin() {
+      const pin = document.getElementById('adminPinInput').value.trim();
+      const msg = document.getElementById('adminLoginMsg');
+      if (pin !== ADMIN_PIN) {
+        msg.style.color = '#f87171';
+        msg.textContent = 'ভুল PIN!';
+        return;
+      }
+      isAdminLoggedIn = true;
+      msg.textContent = '';
+      renderAdmin();
+    }
+
+    function logoutAdmin() {
+      isAdminLoggedIn = false;
+      document.getElementById('adminPinInput').value = '';
+      renderAdmin();
+    }
+
+    function decideWithdraw(id, status) {
+      if (!isAdminLoggedIn) return;
+      const item = state.withdrawals.find(w => w.id === id);
+      if (!item || item.status !== 'pending') return;
+      item.status = status;
+      if (status === 'rejected') state.balance += Number(item.amount);
+      save();
+    }
+
+    function renderAdmin() {
+      document.getElementById('adminLoginBox').style.display = isAdminLoggedIn ? 'none' : 'block';
+      document.getElementById('adminPanel').style.display = isAdminLoggedIn ? 'block' : 'none';
+
+      const listEl = document.getElementById('withdrawList');
+      if (!state.withdrawals.length) {
+        listEl.innerHTML = '<div class="muted">কোনো রিকোয়েস্ট নেই।</div>';
+        return;
+      }
+
+      listEl.innerHTML = state.withdrawals.map(w => `
+        <div class="wd-item">
           <div>
-            <span class="muted">গ্রাহক</span>
-            <h2 style="margin:2px 0;">${user.name}</h2>
+            <strong>${w.method} • ৳${Number(w.amount).toFixed(2)}</strong>
+            <div class="muted">${w.phone}</div>
           </div>
-          <select style="max-width:140px;margin:0;" onchange="window.changeUser(this.value)">
-            ${db.users.map(u => `<option value="${u.id}" ${u.id===user.id?'selected':''}>${u.name}</option>`).join('')}
-          </select>
-        </div>
-        <div class="stat" style="margin-top:12px;">
-          <div class="muted">মোট অনুমোদিত ব্যালেন্স</div>
-          <h3 style="color:#10b981;font-size:24px;">৳${Number(user.balance).toFixed(2)}</h3>
-        </div>
-      </div>
-
-      <div class="card" style="border: 1px solid #38bdf8;">
-        <div class="row align-center">
-          <h3 style="color:#38bdf8;margin:0;">🎯 ডেইলি ২০-টাস্ক রাউন্ড</h3>
-          <span class="muted">তারিখ: ${round.date}</span>
-        </div>
-        <div style="margin-top:6px;font-size:14px;"><strong>${round.done} / ${DAILY_ROUND_SIZE}</strong> সম্পন্ন • বোনাস: ৳${roundBonus.toFixed(2)}</div>
-        <div class="round-progress-track">
-          <div class="round-progress-fill" style="width:${pct}%;"></div>
-        </div>
-        <div class="muted" style="margin-bottom:10px;">${roundNote}</div>
-        <button class="green" style="width:100%;" ${roundBtnDisabled ? 'disabled' : ''} onclick="window.requestDailyRoundApproval()">${roundBtnText}</button>
-      </div>
-
-      <div class="card">
-        <h3>🔥 অ্যাফিলিয়েট ও প্রমো অফার</h3>
-        ${(db.campaigns || []).map(c => {
-          const safeUrl = normalizeOfferUrl(c.url);
-          return `
-          <div class="ad-card">
-            <img src="${escapeAttr(c.image)}" alt="${escapeAttr(c.title)}" />
-            <div class="ad-body">
-              <span class="badge ${c.type}">${c.type.toUpperCase()}</span>
-              <h4 style="margin-top:6px;">${c.title}</h4>
-              <p class="muted" style="margin:4px 0 8px;">${c.instruction}</p>
-              <div class="row align-center" style="margin-bottom:8px;">
-                <strong style="color:#10b981;">রিওয়ার্ড: ৳${Number(c.reward).toFixed(2)}</strong>
-                <div class="row" style="gap:6px;">
-                  <a class="btn-purple" href="${escapeAttr(safeUrl)}" target="_blank" rel="noopener noreferrer">অফারে যান</a>
-                  <button type="button" class="secondary" style="padding:8px 10px;" onclick="window.copyOfferUrl('${escapeAttr(safeUrl)}')">কপি</button>
-                </div>
-              </div>
-              <div class="row" style="gap:6px;">
-                <input id="proof_${c.id}" style="margin:0;flex:1;" placeholder="প্রুফ দিন (ইমেইল/ইউজারনেম)" />
-                <button class="green" onclick="window.submitProof('${c.id}')">সাবমিট</button>
-              </div>
-            </div>
+          <div style="display:flex; gap:6px; align-items:center;">
+            ${w.status === 'pending' ? `
+              <button class="btn-green mini" onclick="decideWithdraw('${w.id}','paid')">Paid</button>
+              <button class="btn-red mini" onclick="decideWithdraw('${w.id}','rejected')">Reject</button>
+            ` : `<span class="badge ${w.status}">${w.status}</span>`}
           </div>
-        `;
-        }).join('')}
-      </div>
-
-      <div class="card">
-        <h3>🕒 আপনার সাবমিট করা প্রুফসমূহ</h3>
-        <div class="table-container">
-          <table>
-            <tr><th>অফার</th><th>প্রুফ</th><th>স্ট্যাটাস</th></tr>
-            ${mySubs.map(s => `
-              <tr>
-                <td>${s.campaignTitle}</td>
-                <td class="muted">${s.proofText}</td>
-                <td><span class="badge ${s.status}">${s.status}</span></td>
-              </tr>
-            `).join('') || '<tr><td colspan="3" class="muted" style="text-align:center;">এখনো কোনো প্রুফ জমা দেননি</td></tr>'}
-          </table>
         </div>
-      </div>
+      `).join('');
+    }
 
-      <div class="card">
-        <h3>💸 টাকা তুলুন (ক্যাশ আউট)</h3>
-        <div class="grid-2">
-          <input id="wdAmount" type="number" placeholder="পরিমাণ (৳)" />
-          <select id="wdMethod">
-            <option value="bKash">bKash</option>
-            <option value="Nagad">Nagad</option>
-          </select>
-        </div>
-        <input id="wdPhone" placeholder="মোবাইল নম্বর" />
-        <button class="green" style="width:100%;" onclick="window.requestWithdraw()">রিকোয়েস্ট পাঠান</button>
-      </div>
-    `;
-  }
+    function render() {
+      document.getElementById('balance').textContent = `৳${state.balance.toFixed(2)}`;
+      document.getElementById('todayCount').textContent = `${state.todayCount}/${DAILY_LIMIT}`;
+      document.getElementById('ownerProfit').textContent = `৳${state.ownerProfit.toFixed(2)}`;
+      document.getElementById('claimBtn').disabled = state.todayCount >= DAILY_LIMIT;
+      renderAdmin();
+    }
 
-  window.requestDailyRoundApproval = async function() {
-    const user = (db.users || []).find(u => u.id === currentUserId) || db.users[0];
-    if (!user) return;
-    const st = getDailyRoundStatus(user, db.campaigns || []);
-    if (!st.isComplete || st.claimed || st.pending) return;
-    user.dailyPendingApproval = true;
-    await saveToCloud();
-    alert('আপনার ২০-টাস্ক রাউন্ড Admin Approval-এ পাঠানো হয়েছে!');
-  };
-
-  window.changeUser = function(uid) {
-    currentUserId = uid;
-    renderUser();
-  };
-
-  window.submitProof = async function(campId) {
-    const proofInput = document.getElementById('proof_' + campId);
-    const proofText = proofInput.value.trim();
-    if (!proofText) return alert('দয়া করে কাজের প্রুফ লিখুন!');
-    const camp = db.campaigns.find(c => c.id === campId);
-    const user = db.users.find(u => u.id === currentUserId);
-    if (!db.submissions) db.submissions = [];
-    db.submissions.unshift({
-      id: 's_' + Date.now(),
-      userId: user.id,
-      userName: user.name,
-      campaignId: camp.id,
-      campaignTitle: camp.title,
-      reward: camp.reward,
-      proofText,
-      status: 'pending',
-      time: 'এখনই'
-    });
-    await saveToCloud();
-    alert('প্রুফ অনলাইনে জমা হয়েছে! অ্যাডমিন অ্যাপ্রুভ করলে ব্যালেন্স যোগ হবে।');
-  };
-
-  window.requestWithdraw = async function() {
-    const amount = Number(document.getElementById('wdAmount').value);
-    const method = document.getElementById('wdMethod').value;
-    const phone = document.getElementById('wdPhone').value.trim();
-    const user = db.users.find(u => u.id === currentUserId);
-    if (!amount || amount < 10 || !phone) return alert('সর্বনিম্ন ৳১০ এবং সঠিক নম্বর দিন!');
-    if (user.balance < amount) return alert('পর্যাপ্ত ব্যালেন্স নেই!');
-    user.balance = Number(user.balance) - amount;
-    if (!db.withdrawals) db.withdrawals = [];
-    db.withdrawals.unshift({
-      id: 'w_' + Date.now(),
-      userId: user.id,
-      name: user.name,
-      amount,
-      method: `${method} (${phone})`,
-      status: 'pending',
-      time: 'এখনই'
-    });
-    await saveToCloud();
-    alert('ক্যাশ আউট রিকোয়েস্ট অনলাইনে পাঠানো হয়েছে!');
-  };
-</script>
+    injectBanners();
+    syncAdLinkUI();
+    render();
+  </script>
 </body>
 </html>
